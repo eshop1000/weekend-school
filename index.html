@@ -73,7 +73,7 @@ h1,h2,h3{margin:0;line-height:1.1}
 .wk.done::after{content:"✅";position:absolute;top:8px;right:10px;font-size:20px}
 </style>
 <section id="vWeeks" class="hide">
-  <div class="bar"><div class="wrap"><button class="back" data-go="home">← 回首頁</button><h2 id="wkTitle"></h2><span class="stars" id="wkStars"></span></div></div>
+  <div class="bar"><div class="wrap"><button class="back" data-go="home">← 回首頁</button><h2 id="wkTitle"></h2><button class="rbtn" id="toRead">📖 閱讀特訓</button><span class="stars" id="wkStars"></span></div></div>
   <div class="wrap"><div class="weeks" id="weeks"></div></div>
 </section>
 
@@ -91,6 +91,27 @@ h1,h2,h3{margin:0;line-height:1.1}
 .mis span{font-size:18px;opacity:.95}
 .mis .st{font-size:24px;letter-spacing:2px;font-family:system-ui}
 </style>
+<style>
+.rbtn{background:var(--zh);color:#fff;border-radius:14px;padding:10px 14px;min-height:48px;font-size:18px;font-weight:700}
+.tabs{display:flex;gap:10px;justify-content:center;margin:20px 0 6px}
+.tabs button{min-height:52px;padding:0 24px;border-radius:16px;background:var(--card);border:3px solid var(--line);font-size:20px}
+.tabs button.on{border-color:var(--zh);background:var(--zh);color:#fff}
+.tabs button.on.en{border-color:var(--en);background:var(--en)}
+.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px;margin:16px auto 40px}
+.rcard{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:16px;text-align:left;display:grid;gap:4px;box-shadow:0 5px 0 var(--line)}
+.rcard b{font-size:22px}.rcard.en b{font-family:var(--abc)}
+.rcard small{color:var(--mute);font-size:15px}
+.rintro{text-align:center;color:var(--mute);margin:4px auto 0;max-width:640px}
+</style>
+<section id="vRead" class="hide">
+  <div class="bar"><div class="wrap"><button class="back" data-go="weeks">← 週次</button><h2 id="rdTitle">閱讀特訓</h2></div></div>
+  <div class="wrap">
+    <div class="tabs"><button id="rtZh" data-rl="zh">國語閱讀</button><button id="rtEn" class="en" data-rl="en">英語閱讀</button></div>
+    <p class="rintro">每篇先聽一遍文章，再回答問題。答完會告訴你答案藏在哪一句，還有解題小技巧。</p>
+    <div class="rlist" id="rlist"></div>
+  </div>
+</section>
+
 <section id="vWeek" class="hide">
   <div class="bar"><div class="wrap"><button class="back" data-go="weeks">← 週次</button><h2 id="wTitle"></h2></div></div>
   <div class="wrap">
@@ -185,6 +206,26 @@ h1,h2,h3{margin:0;line-height:1.1}
 </style>
 
 <style>
+.rqwrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;width:100%;align-items:start}
+@media(max-width:760px){.rqwrap{grid-template-columns:1fr}}
+.psg{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:14px 16px;max-height:52vh;overflow:auto;font-size:21px;line-height:1.75}
+.psg.en{font-family:var(--abc)}
+.psg h3{font-size:22px;margin-bottom:6px;text-align:center}
+.psg span{border-radius:6px;padding:1px 2px;transition:background .3s}
+.psg span.ev{background:color-mix(in srgb,var(--ok) 30%,transparent);outline:2px solid var(--ok)}
+.psg span.hint{background:color-mix(in srgb,var(--sun) 55%,transparent)}
+.qbox{display:grid;gap:12px}
+.qtag{justify-self:start;background:var(--zh2);color:var(--zh);border-radius:999px;padding:4px 12px;font-size:15px;font-weight:700}
+.qtext{font-size:24px;font-weight:700;line-height:1.4}
+.qtext.en{font-family:var(--abc)}
+.qbox .opts{width:100%;grid-template-columns:1fr}
+.qbox .opt{min-height:60px;font-size:21px;text-align:left;padding:12px 16px}
+.qbox .opt.en{font-family:var(--abc)}
+.qbox .opt i{font-style:normal;color:var(--mute);margin-right:8px}
+.exp{background:color-mix(in srgb,var(--ok) 12%,var(--card));border:2px solid var(--ok);border-radius:16px;padding:12px 14px;font-size:18px;display:grid;gap:6px}
+.exp b{color:var(--ok)}
+</style>
+<style>
 .end{text-align:center;display:grid;gap:14px;justify-items:center;padding-top:20px}
 .end .stk{font-size:120px;line-height:1;animation:pop .6s}
 @keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
@@ -223,6 +264,8 @@ h1,h2,h3{margin:0;line-height:1.1}
     <p class="note" id="syncNote"></p>
     <h3>學習進度</h3>
     <div class="scroll"><table class="ptab" id="ptProg"></table></div>
+    <h3>閱讀特訓進度</h3>
+    <div class="scroll"><table class="ptab" id="ptRead"></table></div>
     <h3>12 週課程總表</h3>
     <p>每週週末一次：每個孩子先做國語任務、再做英語任務，各約 20–30 分鐘。第 6 週、第 12 週是複習週，題目從前面幾週隨機抽出。</p>
     <div class="scroll"><table class="ptab" id="ptPlan"></table></div>
@@ -445,6 +488,153 @@ const G3EN = {
    read:{title:'At the Toy Store',text:['I am at the toy store.','The ball is fifteen dollars.','The teddy bear is twenty dollars.','I have twenty dollars.','I buy the teddy bear.'],
      qs:[['How much is the ball?',['fifteen dollars','twenty dollars','twelve dollars']],['What does the kid buy?',['the teddy bear','the ball','a car']]]}}
 };
+
+/* ---------- 閱讀特訓 ---------- */
+/* qs: [題型, 題目, [正確答案, 錯誤, 錯誤], 證據關鍵字(可空)] */
+const RTIPS = {
+  '找細節': '題目問的東西，文章裡有直接寫出來。抓住題目的關鍵字，回到文章找一樣的字。',
+  '因果': '找「因為、所以、原來、為了、以免」這些詞，答案常常就在旁邊。',
+  '推論': '文章沒有直接寫，要從句子裡的線索想一想：人物為什麼這樣做？',
+  '順序': '注意「先、再、然後、最後、後來、第一、第二」這些表示順序的詞。',
+  '詞語': '把每個選項放回句子裡讀一讀，哪一個意思最通順就是答案。',
+  '主旨': '想想整篇文章都在說什麼，不要只看其中一句話。',
+  '人物': '從人物說的話和做的事，判斷他是怎樣的人。',
+  '感受': '找描寫表情、動作的句子，例如「笑著說」「滿頭大汗」，就知道心情。',
+  '寫作': '注意文章的開頭和結尾，看是誰在說話、內容怎麼安排。',
+  '應用': '先找到文章裡的規定或方法，再想想題目的情況要用哪一條。'
+};
+const READ = {
+ g3: {
+  zh: [
+   {t:'會說話的落葉', text:'秋天到了，學校後面的大樹開始落葉。小安每天放學都會撿一片葉子，夾在自然課本裡。一個星期後，他發現葉子的顏色都不一樣：有的黃，有的紅，還有的已經變成咖啡色。小安問老師為什麼，老師說：「天氣變冷，葉子裡的綠色慢慢消失，其他顏色就跑出來了。」小安把葉子排成一排，做成一張「秋天的顏色表」，貼在教室後面的布告欄。同學看了都說，原來秋天這麼漂亮。',
+    qs:[['找細節','小安把撿到的葉子夾在哪裡？',['自然課本裡','國語作業簿裡','書包口袋裡'],'夾在自然課本裡'],
+        ['因果','為什麼葉子會變成黃色或紅色？',['天氣變冷，葉子裡的綠色慢慢消失','小安把葉子塗上顏色','葉子被太陽曬太久'],'天氣變冷'],
+        ['順序','下面哪一件事「最後」發生？',['把顏色表貼在布告欄','每天撿一片葉子','去問老師為什麼'],'布告欄'],
+        ['詞語','「布告欄」是用來做什麼的？',['張貼通知或作品給大家看','放打掃用具','讓同學坐著休息'],'布告欄'],
+        ['主旨','這篇文章主要在說什麼？',['小安觀察落葉，發現秋天的顏色','小安在學校打掃落葉','老師教大家畫畫'],'']]},
+   {t:'阿公的菜園', text:'阿公在家旁邊有一小塊菜園，種了高麗菜、蔥和番茄。每天早上，阿公都會先澆水，再把雜草拔掉。有一次，菜葉上出現好多小洞，原來是菜蟲偷吃。阿公不想用農藥，就請我幫忙，一隻一隻把菜蟲抓起來。雖然很花時間，但是阿公說：「這樣種出來的菜，吃了才安心。」到了收成的時候，我們摘了一大籃番茄，媽媽做成番茄炒蛋，全家都說比外面買的還好吃。',
+    qs:[['找細節','阿公的菜園裡「沒有」種什麼？',['玉米','高麗菜','番茄'],'種了高麗菜'],
+        ['因果','菜葉上為什麼會有小洞？',['菜蟲偷吃','下大雨打破的','小狗咬的'],'菜蟲偷吃'],
+        ['推論','阿公為什麼不想用農藥？',['希望種出來的菜吃了安心','農藥太貴買不起','菜蟲很喜歡農藥'],'吃了才安心'],
+        ['順序','阿公每天早上「先」做什麼？',['澆水','拔雜草','抓菜蟲'],'先澆水'],
+        ['感受','全家吃了番茄炒蛋，覺得怎麼樣？',['比外面買的還好吃','太鹹了','沒有味道'],'比外面買的還好吃']]},
+   {t:'不一樣的寶特瓶', text:'喝完的寶特瓶，不一定要直接丟掉。只要洗乾淨、晒乾，就能變成有用的東西。把瓶子從中間剪開，上半部倒過來插進下半部，就變成一個小花盆。在瓶身挖幾個洞，掛在陽台，就成了小鳥的餵食器。如果把很多瓶子綁在一起，甚至可以做成一艘能浮在水上的小船。不過，剪瓶子的時候要小心，最好請大人幫忙，免得被銳利的切口割傷。下次喝完飲料，不妨想一想：這個瓶子還能變成什麼？',
+    qs:[['找細節','要把寶特瓶做成小花盆，要怎麼做？',['從中間剪開，上半部倒插進下半部','在瓶身挖幾個洞','把很多瓶子綁在一起'],'小花盆'],
+        ['找細節','在瓶身挖洞、掛在陽台，可以變成什麼？',['小鳥的餵食器','小船','小花盆'],'餵食器'],
+        ['因果','為什麼剪瓶子最好請大人幫忙？',['切口很銳利，可能會割傷','大人比較會畫畫','瓶子太重拿不動'],'割傷'],
+        ['詞語','「不妨想一想」的「不妨」，意思最接近哪一個？',['可以試試看','一定不可以','已經做過了'],'不妨'],
+        ['主旨','作者最想告訴我們什麼？',['寶特瓶可以重新利用，不要急著丟','寶特瓶裡的飲料很好喝','小鳥很喜歡吃東西'],'']]},
+   {t:'遲到的公車', text:'星期一早上，小美和弟弟在公車站等車。平常七點十分就會來的公車，今天到了七點半還沒出現。弟弟急得快哭了，因為他今天要上台報告。小美想了一下，拿出手機打給爸爸，爸爸說路上發生車禍，公車被堵住了。爸爸馬上開車過來，把他們載到學校。弟弟走進教室時，剛好聽到鐘聲響起。下課後，弟弟對小美說：「還好姐姐很冷靜，不然我就來不及了。」',
+    qs:[['找細節','公車平常幾點會來？',['七點十分','七點半','八點'],'七點十分'],
+        ['因果','今天公車為什麼沒有準時來？',['路上發生車禍，公車被堵住了','司機睡過頭','公車壞掉了'],'車禍'],
+        ['推論','弟弟為什麼急得快哭了？',['他要上台報告，怕來不及','他忘了帶便當','他不想去上學'],'上台報告'],
+        ['人物','從文章來看，小美是一個怎樣的人？',['遇到事情很冷靜','很容易生氣','做事很粗心'],'很冷靜'],
+        ['推論','弟弟走進教室時「剛好聽到鐘聲響起」，表示什麼？',['他剛好趕上，沒有遲到','他遲到很久了','學校放假了'],'鐘聲']]},
+   {t:'臺灣黑熊', text:'臺灣黑熊是臺灣特有的動物，胸前有一塊白色的V字形毛，看起來像戴了一條項鍊。牠們住在高山的森林裡，喜歡吃水果、堅果和昆蟲，也會爬到樹上找食物。黑熊的嗅覺非常靈敏，可以聞到很遠地方的味道。因為森林被破壞，加上有人非法捕捉，臺灣黑熊的數量越來越少。現在，政府和保育團體正在努力保護牠們，也提醒登山的人不要亂丟食物，以免黑熊習慣靠近人類。',
+    qs:[['找細節','臺灣黑熊最明顯的特徵是什麼？',['胸前白色V字形的毛','全身都是白色','長長的尾巴'],'V字形'],
+        ['找細節','根據文章，哪一樣「不是」黑熊愛吃的？',['米飯','水果','昆蟲'],'喜歡吃水果'],
+        ['因果','臺灣黑熊為什麼越來越少？',['森林被破壞，又有人非法捕捉','天氣太熱','被其他動物吃掉'],'數量越來越少'],
+        ['推論','為什麼要提醒登山的人不要亂丟食物？',['避免黑熊習慣靠近人類','怕山上太髒被罰錢','黑熊不喜歡人類的食物'],'以免'],
+        ['詞語','「嗅覺非常靈敏」是指什麼？',['鼻子很會聞味道','眼睛看得很遠','跑得很快'],'嗅覺']]},
+   {t:'借來的橡皮擦', text:'考試的時候，小傑發現自己忘了帶橡皮擦，急得滿頭大汗。坐在旁邊的阿明看到了，把自己的橡皮擦切成兩半，分一半給他。考完試，小傑想把橡皮擦還給阿明，阿明卻笑著說：「送你吧，下次記得帶就好。」第二天，小傑買了一盒新的橡皮擦，送給阿明一個，還在盒子上寫著：「謝謝你在我最需要的時候幫助我。」從那天起，兩個人變成了好朋友。',
+    qs:[['找細節','阿明怎麼幫小傑？',['把橡皮擦切成兩半，分一半給他','借他一整盒文具','幫他寫答案'],'切成兩半'],
+        ['感受','小傑「急得滿頭大汗」，是什麼心情？',['很緊張','很開心','很想睡覺'],'滿頭大汗'],
+        ['順序','下面哪一件事「最先」發生？',['小傑發現忘了帶橡皮擦','小傑買了一盒新橡皮擦','兩個人變成好朋友'],'忘了帶橡皮擦'],
+        ['推論','小傑為什麼要買新的橡皮擦送給阿明？',['想謝謝阿明的幫忙','阿明的橡皮擦壞了','老師叫他買的'],'謝謝你'],
+        ['主旨','這個故事想告訴我們什麼？',['幫助別人、懂得感謝，能交到好朋友','考試要帶很多文具','橡皮擦切開比較好用'],'']]},
+   {t:'夜市小攤', text:'每到星期五晚上，社區旁邊的空地就會變成熱鬧的夜市。入口第一攤是賣烤玉米的老伯伯，他的玉米刷上特製醬料，香味飄得好遠。往裡面走，有撈金魚、套圈圈的遊戲攤，小朋友們排著長長的隊伍。最裡面是一位阿姨賣的豆花，她說豆花是每天下午親手做的，所以只賣到賣完為止。我最喜歡先玩套圈圈，再去吃一碗冰涼的豆花，覺得那就是一週最快樂的時刻。',
+    qs:[['找細節','夜市什麼時候會出現？',['星期五晚上','每天中午','星期日早上'],'星期五晚上'],
+        ['找細節','賣豆花的攤子在哪裡？',['夜市最裡面','入口第一攤','空地外面'],'最裡面'],
+        ['因果','豆花為什麼「只賣到賣完為止」？',['每天親手做，數量有限','阿姨想早點回家','豆花放久會變甜'],'親手做'],
+        ['順序','「我」逛夜市的順序是什麼？',['先玩套圈圈，再吃豆花','先吃豆花，再吃烤玉米','先撈金魚，再套圈圈'],'先玩套圈圈'],
+        ['寫作','作者是照什麼順序介紹夜市的？',['從入口一路走到最裡面','從早上寫到晚上','從最貴寫到最便宜'],'']]},
+   {t:'小水滴旅行記', text:'我是一顆小水滴，原本住在大海裡。有一天，太陽公公把我曬得暖洋洋的，我變成水蒸氣，輕飄飄的飛上天空。在天上，我和許多朋友擠在一起，變成了一朵白雲。風一吹，我們飄到了山上，天氣越來越冷，我們又變回小水滴，變得越來越重，最後化成雨落下來。我流進小溪，再跟著河流回到大海。原來，我的旅行是一個大圓圈，永遠不會停止。',
+    qs:[['找細節','小水滴一開始住在哪裡？',['大海','山上','小溪'],'原本住在大海'],
+        ['因果','小水滴為什麼能飛上天空？',['被太陽曬熱，變成了水蒸氣','被風吹上去','被小鳥叼上去'],'水蒸氣'],
+        ['順序','小水滴旅行的順序是哪一個？',['大海→白雲→雨→河流→大海','大海→雨→白雲→河流→大海','白雲→大海→雨→河流→白雲'],''],
+        ['推論','為什麼說「我的旅行是一個大圓圈」？',['最後又回到大海，一直重複','因為小水滴是圓形的','小水滴繞著地球走路'],'大圓圈'],
+        ['寫作','這篇文章是用誰的口氣來寫的？',['小水滴自己','太陽公公','一位老師'],'我是一顆小水滴']]},
+   {t:'圖書館的新規定', text:'親愛的同學：為了讓大家有安靜舒適的閱讀環境，從下個月一日起，圖書館將實施新規定。第一，每人每次最多可以借三本書，借期兩個星期。第二，館內請勿飲食，水壺請放在門口的置物架。第三，歸還的書請放進還書箱，不要自己放回書架，由志工媽媽統一整理。第四，如果書本損壞，請主動告訴老師，不要自己用膠帶修補。謝謝大家的配合！圖書館敬上。',
+    qs:[['找細節','每人每次最多可以借幾本書？',['三本','兩本','五本'],'最多可以借三本'],
+        ['找細節','水壺要放在哪裡？',['門口的置物架','自己的座位上','還書箱裡'],'置物架'],
+        ['推論','為什麼還書時不要自己放回書架？',['志工媽媽會統一整理，避免放錯','書架太高拿不到','書架只有老師能用'],'統一整理'],
+        ['應用','小華不小心把書弄破了，他應該怎麼做？',['主動告訴老師','自己用膠帶黏好','偷偷放回書架'],'主動告訴老師'],
+        ['寫作','這篇文字是誰寫給誰看的？',['圖書館寫給同學','同學寫給老師','志工媽媽寫給校長'],'親愛的同學']]},
+   {t:'一張畫的故事', text:'美術課要畫「我的家人」，小琪卻遲遲沒有動筆。老師走過來問她怎麼了，小琪小聲的說：「爸爸在外地工作，很久沒回家了，我快忘記他長什麼樣子。」老師想了想，建議她畫一件記憶中和爸爸一起做的事。小琪想起去年夏天，爸爸帶她去海邊放風箏，風箏飛得好高好高。她畫下藍藍的天空、長長的風箏線，線的兩端是她和爸爸的手。這張畫後來被貼在教室裡，小琪說：「雖然爸爸不在身邊，但是我們的心一直連在一起。」',
+    qs:[['找細節','美術課的題目是什麼？',['我的家人','我的學校','夏天的海邊'],'我的家人'],
+        ['因果','小琪為什麼一開始沒有動筆？',['爸爸很久沒回家，她快忘記爸爸的樣子','她忘了帶畫筆','她不喜歡畫畫'],'很久沒回家'],
+        ['找細節','小琪最後畫了什麼？',['和爸爸在海邊放風箏','爸爸在外地工作','全家一起吃飯'],'藍藍的天空'],
+        ['推論','畫裡「線的兩端是她和爸爸的手」，代表什麼？',['雖然分開，兩人的感情還是連在一起','風箏線很長很危險','爸爸教她做風箏'],'心一直連在一起'],
+        ['人物','從文章來看，老師是一個怎樣的人？',['體貼學生，會幫忙想辦法','很嚴格，只在意分數','不在乎學生的心情'],'建議她']]}
+  ],
+  en: [
+   {t:"Lily's Birthday", text:["Today is Lily's birthday.","She is nine years old.","Her mom makes a big chocolate cake.","Lily's friends come to her house at three o'clock.","They play games and sing a birthday song.","Her grandpa gives her a new bike.","Lily says, \"This is the best birthday ever!\""],
+    qs:[['找細節','How old is Lily?',['nine','eight','ten'],'nine years'],
+        ['找細節','What kind of cake does Mom make?',['chocolate','strawberry','cheese'],'chocolate'],
+        ['找細節','Who gives Lily a new bike?',['her grandpa','her mom','her friends'],'grandpa'],
+        ['感受','How does Lily feel?',['very happy','sad','tired'],'best birthday']]},
+   {t:'Animals in Winter', text:['Winter is cold.','Animals do different things to stay warm.','Bears sleep in caves for a long time.','Some birds fly to warm places.','Squirrels hide nuts in the fall, so they have food in winter.','Rabbits grow thick fur to keep warm.'],
+    qs:[['找細節','What do bears do in winter?',['sleep in caves','fly to warm places','hide nuts'],'Bears sleep'],
+        ['因果','Why do squirrels hide nuts?',['to have food in winter','to play games','to give to birds'],'Squirrels'],
+        ['找細節','What do rabbits grow?',['thick fur','long tails','big ears'],'thick fur'],
+        ['主旨','What is this reading mainly about?',['how animals stay warm in winter','why winter is fun','what bears eat'],'']]},
+   {t:'The Lost Cat', text:["Ben's cat, Kiki, is lost.",'Ben looks under the bed.','He looks in the garden.','She is not there.','Then he hears a small "meow" from the closet.','He opens the door.','Kiki is sleeping on his old sweater!','Ben gives her a big hug.'],
+    qs:[['找細節',"What is the cat's name?",['Kiki','Ben','Coco'],'Kiki, is lost'],
+        ['順序','Where does Ben look first?',['under the bed','in the garden','in the closet'],'under the bed'],
+        ['找細節','Where is Kiki?',['in the closet','in the garden','under the bed'],'from the closet'],
+        ['感受','How does Ben feel at the end?',['happy','angry','scared'],'big hug']]},
+   {t:'Sports Day', text:['Next Friday is Sports Day at our school.','There will be running races, jump rope, and a tug of war.','Students must wear their P.E. uniforms and bring a water bottle.','The games start at 8:30 in the morning.','Parents are welcome to come and cheer!'],
+    qs:[['找細節','When is Sports Day?',['next Friday','next Monday','this Sunday'],'Next Friday'],
+        ['找細節','What must students bring?',['a water bottle','a lunch box','a camera'],'water bottle'],
+        ['找細節','What time do the games start?',['8:30 in the morning','9:30 in the morning','8:00 at night'],'8:30'],
+        ['應用','Who can come and cheer?',['parents','only teachers','nobody'],'Parents']]},
+   {t:'A Helpful Robot', text:['Sam has a small robot named Bolt.','Every morning, Bolt wakes Sam up at seven.','Bolt can sweep the floor and water the plants.',"But Bolt can't cook.",'One day, Bolt tries to make eggs, and the kitchen gets very messy!','Now Sam makes breakfast, and Bolt washes the dishes.'],
+    qs:[['找細節','What time does Bolt wake Sam up?',['at seven','at six','at eight'],'at seven'],
+        ['找細節',"What can't Bolt do?",['cook','sweep the floor','water the plants'],"can't cook"],
+        ['因果','Why does the kitchen get messy?',['Bolt tries to make eggs.','Sam drops the plants.','A cat plays there.'],'messy'],
+        ['推論','Why does Sam make breakfast now?',["Bolt can't cook well.",'Sam is very hungry.','Bolt is sleeping.'],'Now Sam']]},
+   {t:'A Trip to Kenting', text:['Last summer, my family went to Kenting.','We swam in the sea and built a sandcastle on the beach.','In the evening, we walked around the night market and ate grilled squid.','The weather was very hot, so we drank a lot of water.','I want to go back next year.'],
+    qs:[['找細節','When did the family go to Kenting?',['last summer','last winter','next year'],'Last summer'],
+        ['找細節','What did they build on the beach?',['a sandcastle','a snowman','a boat'],'sandcastle'],
+        ['因果','Why did they drink a lot of water?',['The weather was very hot.','They ate too much candy.','They swam too long.'],'very hot'],
+        ['推論','Does the writer like the trip?',['Yes, the writer wants to go back.','No, the writer was bored.','No, it rained every day.'],'go back']]}
+  ]
+ },
+ g1: {
+  zh: [
+   {t:'小貓咪', text:'我家有一隻小貓咪。牠的毛是白色的，眼睛是藍色的。小貓咪最喜歡吃魚，也喜歡在太陽下睡覺。我叫牠的時候，牠會喵喵叫。',
+    qs:[['找細節','小貓咪的毛是什麼顏色？',['白色','黑色','黃色'],'白色'],['找細節','小貓咪最喜歡吃什麼？',['魚','肉','青菜'],'吃魚'],['找細節','小貓咪喜歡在哪裡睡覺？',['太陽下','床底下','樹上'],'太陽下']]},
+   {t:'下雨天', text:'下雨了，滴答滴答。哥哥拿著藍色的雨傘，我穿上黃色的雨衣。我們一起踩水坑，水花濺得好高。媽媽說，回家要先洗澡，才不會感冒。',
+    qs:[['找細節','哥哥拿著什麼？',['藍色的雨傘','黃色的雨衣','紅色的帽子'],'藍色的雨傘'],['找細節','「我」穿上什麼？',['黃色的雨衣','藍色的雨傘','新的鞋子'],'黃色的雨衣'],['因果','媽媽說回家要先洗澡，為什麼？',['才不會感冒','才會長高','才可以看電視'],'感冒']]},
+   {t:'好吃的早餐', text:'早上，爸爸做了早餐。有香香的蛋餅，還有一杯熱牛奶。妹妹吃了兩口就說飽了。爸爸說：「多吃一點，才會長高。」妹妹點點頭，把早餐吃光光。',
+    qs:[['找細節','爸爸做了什麼早餐？',['蛋餅和熱牛奶','麵包和果汁','飯糰和豆漿'],'蛋餅'],['因果','爸爸說多吃一點會怎麼樣？',['會長高','會變胖','會想睡覺'],'長高'],['順序','最後，妹妹怎麼了？',['把早餐吃光光','一口都沒吃','哭了'],'吃光光']]},
+   {t:'公園裡', text:'星期天，我和媽媽去公園。公園裡有大樹，有花，還有一個小池塘。池塘裡有三隻鴨子在游泳。我拿出麵包，鴨子都游過來了。',
+    qs:[['找細節','「我」和誰去公園？',['媽媽','爸爸','老師'],'和媽媽'],['找細節','池塘裡有幾隻鴨子？',['三隻','兩隻','五隻'],'三隻'],['推論','鴨子為什麼游過來？',['「我」拿出麵包','下雨了','有人在叫牠們'],'麵包']]},
+   {t:'我的新鉛筆', text:'生日那天，奶奶送我一盒新鉛筆。鉛筆有紅色、綠色和藍色。我用紅色的鉛筆畫了一顆大蘋果，送給奶奶。奶奶笑著說：「這是我收過最好的禮物。」',
+    qs:[['找細節','誰送「我」新鉛筆？',['奶奶','爺爺','姐姐'],'奶奶送我'],['找細節','「我」用紅色鉛筆畫了什麼？',['一顆大蘋果','一個太陽','一朵花'],'大蘋果'],['感受','奶奶收到畫，心情怎麼樣？',['很開心','很生氣','很難過'],'笑著說']]},
+   {t:'小螞蟻搬家', text:'天上的雲變黑了。小螞蟻們排成一排，忙著搬家。牠們把食物一個一個搬到高高的地方。小鳥問：「你們為什麼要搬家？」螞蟻說：「快要下大雨了！」',
+    qs:[['找細節','小螞蟻在忙什麼？',['搬家','唱歌','睡覺'],'忙著搬家'],['找細節','螞蟻把食物搬到哪裡？',['高高的地方','水裡','小鳥的家'],'高高的地方'],['因果','螞蟻為什麼要搬家？',['快要下大雨了','天氣太熱了','想去找朋友'],'下大雨']]},
+   {t:'排隊', text:'下課了，大家去溜滑梯。小明想先玩，就擠到最前面。老師說：「要排隊，一個一個來。」小明走到後面排好，等了一下就輪到他了。他溜下來的時候，笑得好開心。',
+    qs:[['找細節','大家下課去玩什麼？',['溜滑梯','盪鞦韆','踢球'],'溜滑梯'],['找細節','老師說要怎麼做？',['要排隊，一個一個來','跑快一點','大家一起溜'],'要排隊'],['主旨','這個故事告訴我們什麼？',['玩遊戲要排隊、守規矩','要搶第一個玩','不要去溜滑梯'],'']]},
+   {t:'月亮', text:'晚上，我看到天上的月亮。昨天的月亮圓圓的，像一個大餅。今天的月亮少了一點，像一條小船。媽媽說，月亮每天都會變，過幾天又會變圓。',
+    qs:[['找細節','昨天的月亮像什麼？',['大餅','小船','香蕉'],'大餅'],['找細節','今天的月亮像什麼？',['小船','大餅','星星'],'小船'],['找細節','媽媽說過幾天月亮會怎樣？',['又會變圓','不見了','變成星星'],'又會變圓']]}
+  ],
+  en: [
+   {t:'My Dog', text:['I have a dog.','His name is Max.','He is big and brown.','He likes to run.','He likes to eat bones.'],
+    qs:[['找細節',"What is the dog's name?",['Max','Sam','Ben'],'His name'],['找細節','What color is the dog?',['brown','white','black'],'brown'],['找細節','What does Max like to eat?',['bones','fish','apples'],'bones']]},
+   {t:'At the Park', text:['It is sunny.','Tom and Amy go to the park.','Tom rides a bike.','Amy flies a kite.','They are happy.'],
+    qs:[['找細節','How is the weather?',['sunny','rainy','windy'],'sunny'],['找細節','What does Amy do?',['flies a kite','rides a bike','swims'],'Amy flies'],['找細節','Who rides a bike?',['Tom','Amy','Mom'],'Tom rides']]},
+   {t:'Lunch Time', text:["It is twelve o'clock.",'I am hungry.','Mom makes noodles.','I eat the noodles.','I drink some juice.','Yum!'],
+    qs:[['找細節','What time is it?',["twelve o'clock","seven o'clock","three o'clock"],'twelve'],['找細節','What does Mom make?',['noodles','pizza','rice'],'Mom makes'],['找細節','What does the kid drink?',['juice','milk','water'],'juice']]},
+   {t:'My Bag', text:['This is my bag.','It is red.','In my bag, I have two books, a pencil box, and an apple.','The apple is for snack time.'],
+    qs:[['找細節','What color is the bag?',['red','blue','green'],'It is red'],['找細節','How many books are in the bag?',['two','one','three'],'two books'],['因果','What is the apple for?',['snack time','art class','the teacher'],'snack time']]},
+   {t:'The Little Frog', text:['A little frog lives in a pond.','It is green.','It can jump high.','It eats bugs.','At night, it sings, "Ribbit, ribbit."'],
+    qs:[['找細節','Where does the frog live?',['in a pond','in a tree','in a house'],'pond'],['找細節','What can the frog do?',['jump high','fly','swim fast'],'jump high'],['找細節','When does the frog sing?',['at night','in the morning','at lunch'],'At night']]},
+   {t:'A Rainy Day', text:['It is rainy today.',"I can't go outside.",'I play blocks with my sister.','We build a tall tower.','Oh no! It falls down.','We laugh.'],
+    qs:[['因果',"Why can't the kid go outside?",['It is rainy.','It is hot.','It is night.'],'rainy'],['找細節','What do they build?',['a tall tower','a car','a boat'],'tall tower'],['順序','What happens to the tower?',['It falls down.','It gets bigger.','It flies away.'],'falls down']]}
+  ]
+ }
+};
 </script>
 <script>const HZ={};</script>
 <script>
@@ -479,6 +669,7 @@ function merge(r) {
       if (!lv || (rv.s || 0) > (lv.s || 0)) lk.w[w][s] = rv;
     }
   }
+  for (const k of ['g1', 'g3']) { const rr = r.kids[k]?.r || {}; const lr = (P.kids[k].r = P.kids[k].r || {}); for (const id in rr) if (!lr[id] || (rr[id].s || 0) > (lr[id].s || 0)) lr[id] = rr[id]; }
   if ((r.t || 0) > (P.t || 0)) { P.unlockAll = !!r.unlockAll; P.kids.g1.name = r.kids.g1?.name || ''; P.kids.g3.name = r.kids.g3?.name || ''; P.t = r.t; }
 }
 (async () => {
@@ -549,13 +740,13 @@ function beep(ok) {
 }
 
 /* ---------- views ---------- */
-let view = 'home', S = {kid: null, week: null, subj: null};
-const VIEWS = {home: '#vHome', weeks: '#vWeeks', week: '#vWeek', lesson: '#vLesson', parent: '#vParent'};
+let view = 'home', S = {kid: null, week: null, subj: null, mode: 'week', rl: 'zh', rid: 0};
+const VIEWS = {home: '#vHome', weeks: '#vWeeks', week: '#vWeek', lesson: '#vLesson', parent: '#vParent', reading: '#vRead'};
 function go(v) {
   if (v !== 'lesson') stopSpeak();
   view = v;
   for (const k in VIEWS) $(VIEWS[k]).classList.toggle('hide', k !== v);
-  ({home: rHome, weeks: rWeeks, week: rWeek, parent: rParent, lesson: () => {}})[v]();
+  ({home: rHome, weeks: rWeeks, week: rWeek, parent: rParent, reading: rRead, lesson: () => {}})[v]();
   window.scrollTo(0, 0);
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
@@ -593,7 +784,7 @@ function rWeek() {
   $('#missions').innerHTML = m.map(([s, ic, h, d]) => { const r = rec(k, S.week, s); return `<button class="mis ${s}" data-s="${s}"><span class="ic">${ic}</span><h3>${h}</h3><span>${d}・約 20–30 分鐘</span><span class="st">${r ? starStr(r.s) : '還沒開始'}</span></button>`; }).join('');
   speak('第' + t.w + '週，' + t.zh + '。先做國語，再做英語喔！');
 }
-$('#missions').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; S.subj = b.dataset.s; startLesson(); });
+$('#missions').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; S.subj = b.dataset.s; S.mode = 'week'; startLesson(); });
 
 /* ---------- lesson builders ---------- */
 const g1zhItems = w => G1ZH[w].chars.map(([c, zy, word, pic]) => ({c, zy, word, pic, w}));
@@ -711,7 +902,7 @@ function buildSteps(k, w, s) {
 /* ---------- lesson engine ---------- */
 let L = null;
 function startLesson() {
-  L = {steps: buildSteps(S.kid, S.week, S.subj), i: 0, ok: 0, total: 0, cleanup: null};
+  L = {steps: S.mode === 'read' ? buildRead(S.kid, S.rl, S.rid) : buildSteps(S.kid, S.week, S.subj), i: 0, ok: 0, total: 0, cleanup: null};
   go('lesson'); showStep();
 }
 const stage = $('#stage'), nextB = $('#next');
@@ -727,7 +918,7 @@ $('#quit').addEventListener('click', () => {
   m.innerHTML = '<div><b>要離開嗎？</b><span>這次的進度不會保存喔。</span><div class="row"><button class="btn2" id="mStay">繼續學習</button><button class="danger" id="mGo">離開</button></div></div>';
   document.body.appendChild(m);
   m.querySelector('#mStay').onclick = () => m.remove();
-  m.querySelector('#mGo').onclick = () => { m.remove(); L && L.cleanup && L.cleanup(); L = null; go('week'); };
+  m.querySelector('#mGo').onclick = () => { m.remove(); L && L.cleanup && L.cleanup(); L = null; go(S.mode === 'read' ? 'reading' : 'week'); };
 });
 $('#replay').addEventListener('click', () => L && L.replay && L.replay());
 
@@ -979,6 +1170,7 @@ R.trace = (st, el, cur) => {
 };
 
 function finish() {
+  if (S.mode === 'read') return finishRead();
   const ratio = L.total ? L.ok / L.total : 1, stars = ratio >= .9 ? 3 : ratio >= .7 ? 2 : 1;
   const k = S.kid, w = S.week, s = S.subj, t = THEMES[w - 1];
   const prev = rec(k, w, s);
@@ -1004,6 +1196,71 @@ function confetti() {
   document.body.appendChild(c); setTimeout(() => c.remove(), 3500);
 }
 
+
+/* ---------- reading practice ---------- */
+const rrec = (k, id) => (P.kids[k].r || {})[id];
+const rSplit = p => Array.isArray(p.text) ? p.text : splitZh(p.text);
+function rRead() {
+  const k = S.kid, list = READ[k][S.rl];
+  $('#rdTitle').textContent = kname(k) + '的閱讀特訓';
+  $('#rtZh').classList.toggle('on', S.rl === 'zh'); $('#rtEn').classList.toggle('on', S.rl === 'en');
+  $('#rlist').innerHTML = list.map((p, i) => { const r = rrec(k, S.rl + i); return `<button class="rcard ${S.rl}" data-ri="${i}"><small>第 ${i + 1} 篇・${p.qs.length} 題</small><b>${esc(p.t)}</b><span class="stars">${r ? starStr(r.s) : '☆☆☆'}</span></button>`; }).join('');
+}
+$('#toRead').addEventListener('click', () => { go('reading'); speak('閱讀特訓。先聽文章，再回答問題，答案都藏在文章裡喔！'); });
+document.querySelector('#vRead .tabs').addEventListener('click', e => { const b = e.target.closest('[data-rl]'); if (!b) return; S.rl = b.dataset.rl; rRead(); });
+$('#rlist').addEventListener('click', e => { const b = e.target.closest('[data-ri]'); if (!b) return; S.mode = 'read'; S.rid = +b.dataset.ri; startLesson(); });
+function buildRead(k, rl, i) {
+  const p = READ[k][rl][i], lines = rSplit(p), st = [];
+  const g1 = k === 'g1';
+  st.push({type: 'cards', instr: '閱讀三步驟，記起來！', items: [{big: '①②③', cls: 'mid', note: g1 ? '① 先仔細聽文章　② 再聽題目　③ 回到文章找答案' : '① 先讀文章，抓重點　② 看清楚題目在問什麼　③ 回到文章找證據，再選答案', say: g1 ? '第一，先仔細聽文章。第二，再聽題目。第三，回到文章找答案。' : '第一，先讀文章，抓重點。第二，看清楚題目在問什麼。第三，回到文章找證據，再選答案。', lang: 'zh'}]});
+  st.push({type: 'read', instr: rl === 'en' ? '聽一聽這篇英文短文，也跟著讀。' : '聽一聽這篇文章，也跟著讀一讀。', title: p.t, lines, lang: rl});
+  p.qs.forEach(([tp, q, o, ev]) => { const opts = shuffle(o); st.push({type: 'rq', instr: '', tp, q, opts, ans: opts.indexOf(o[0]), ev, lines, title: p.t, lang: rl, readOpts: g1 || rl === 'en'}); });
+  return st;
+}
+R.rq = (st, el, cur) => {
+  const en = st.lang === 'en';
+  const evIdx = st.ev ? st.lines.findIndex(l => l.includes(st.ev)) : -1;
+  el.insertAdjacentHTML('beforeend', `<div class="rqwrap"><div class="psg ${en ? 'en' : ''}"><h3>${esc(st.title)}</h3>${st.lines.map((l, i) => `<span data-li="${i}">${esc(l)}</span>${en ? ' ' : ''}`).join('')}</div><div class="qbox"><span class="qtag">${esc(st.tp)}</span><div class="qtext ${en ? 'en' : ''}">${esc(st.q)}</div><div class="opts">${st.opts.map((o, j) => `<button class="opt ${en ? 'en' : ''}" data-j="${j}"><i>${'①②③④'[j]}</i>${esc(o)}</button>`).join('')}</div><div class="exp hide" id="exp"></div></div></div>`);
+  const psg = el.querySelector('.psg'), exp = el.querySelector('#exp');
+  psg.onclick = e => { const s = e.target.closest('[data-li]'); if (s) speak(st.lines[+s.dataset.li], st.lang); };
+  const NUM = ['第一個', '第二個', '第三個', '第四個'];
+  const readQ = () => { const l = [[st.q, st.lang]]; if (st.readOpts) st.opts.forEach((o, j) => { if (en) { l.push([NUM[j], 'zh'], [o, 'en']); } else l.push([NUM[j] + '：' + o, 'zh']); }); return say(l); };
+  L.replay = readQ;
+  readQ();
+  let tries = 0, over = false;
+  const mark = (cls) => { psg.querySelectorAll('span').forEach(s => s.classList.remove('ev', 'hint')); if (evIdx >= 0) { const s = psg.querySelector(`[data-li="${evIdx}"]`); s.classList.add(cls); s.scrollIntoView({block: 'nearest', behavior: 'smooth'}); } };
+  el.querySelector('.opts').addEventListener('click', async e => {
+    const b = e.target.closest('.opt'); if (!b || over || b.classList.contains('no')) return;
+    if (+b.dataset.j === st.ans) {
+      over = true; b.classList.add('yes'); beep(true); scored(tries === 0); mark('ev');
+      exp.classList.remove('hide');
+      exp.innerHTML = `<b>✔ ${tries === 0 ? '答對了！' : '找到了！'}</b>${evIdx >= 0 ? `<span>答案在文章這一句（綠色框）：「${esc(st.lines[evIdx])}」</span>` : '<span>這題要看整篇文章來判斷。</span>'}<span>💡 ${esc(st.tp)}小技巧：${esc(RTIPS[st.tp])}</span>`;
+      setDone();
+      say([[pick(PRAISE), 'zh'], ...(evIdx >= 0 ? [['答案在綠色框的這一句。', 'zh'], [st.lines[evIdx], st.lang]] : []), [RTIPS[st.tp], 'zh']]);
+    } else {
+      tries++; b.classList.add('no', 'shake'); beep(false);
+      if (tries >= 1 && evIdx >= 0) { mark('hint'); say([['再回到文章找找看，黃色的句子有提示喔。', 'zh']]); }
+      else say([['再想想看，回到文章找證據。', 'zh']]);
+    }
+  });
+};
+function finishRead() {
+  const ratio = L.total ? L.ok / L.total : 1, stars = ratio >= .9 ? 3 : ratio >= .6 ? 2 : 1;
+  const k = S.kid, id = S.rl + S.rid, list = READ[k][S.rl];
+  P.kids[k].r = P.kids[k].r || {};
+  const prev = rrec(k, id);
+  if (!prev || stars >= prev.s) P.kids[k].r[id] = {s: stars, d: new Date().toLocaleDateString('zh-TW')};
+  save();
+  $('#progI').style.width = '100%'; nextB.disabled = true; nextB.classList.remove('pulse');
+  const hasNext = S.rid + 1 < list.length;
+  stage.innerHTML = `<div class="end"><span class="stk">📖</span><h2>讀完了！</h2><span class="big3">${starStr(stars)}</span><p style="font-size:20px">第一次就答對 ${L.ok} / ${L.total} 題</p><div class="row"><button class="btn2" id="eAgain">再讀一次</button>${hasNext ? '<button class="next" style="width:auto;padding:0 28px" id="eNext">下一篇 →</button>' : ''}<button class="btn2" id="eList">回到閱讀特訓</button></div></div>`;
+  confetti();
+  say([[(stars === 3 ? '太棒了，三顆星！' : stars === 2 ? '很好，兩顆星！' : '完成了！多練習會越來越厲害。') + '記得，答案都藏在文章裡。', 'zh']]);
+  stage.querySelector('#eAgain').onclick = startLesson;
+  const en = stage.querySelector('#eNext'); if (en) en.onclick = () => { S.rid++; startLesson(); };
+  stage.querySelector('#eList').onclick = () => { L = null; go('reading'); };
+  L.replay = null;
+}
 /* ---------- parent ---------- */
 let holdT = null;
 const pb = $('#parentBtn');
@@ -1015,6 +1272,7 @@ function rParent() {
   $('#syncNote').textContent = synced ? '進度會同步到你的帳號：用同一個帳號在其他裝置打開，也看得到。' : '進度存在這台裝置的瀏覽器裡。';
   const cell = (k, w, s) => { const r = rec(k, w, s); return r ? `<span class="stars">${starStr(r.s)}</span> <small>${esc(r.d || '')}</small>` : '—'; };
   $('#ptProg').innerHTML = `<thead><tr><th>週</th><th>主題</th><th>${esc(kname('g1'))} 國語</th><th>${esc(kname('g1'))} 英語</th><th>${esc(kname('g3'))} 國語</th><th>${esc(kname('g3'))} 英語</th></tr></thead><tbody>` + THEMES.map(t => `<tr><td>${t.w}</td><td>${t.pic} ${t.zh}</td><td>${cell('g1', t.w, 'zh')}</td><td>${cell('g1', t.w, 'en')}</td><td>${cell('g3', t.w, 'zh')}</td><td>${cell('g3', t.w, 'en')}</td></tr>`).join('') + '</tbody>';
+  $('#ptRead').innerHTML = `<thead><tr><th>孩子</th><th>國語閱讀</th><th>英語閱讀</th></tr></thead><tbody>` + ['g1', 'g3'].map(k => `<tr><td>${esc(kname(k))}</td>` + ['zh', 'en'].map(l => `<td>${READ[k][l].map((p, i) => { const r = rrec(k, l + i); return `${esc(p.t)} ${r ? `<span class="stars">${starStr(r.s)}</span>` : '—'}`; }).join('<br>')}</td>`).join('') + '</tr>').join('') + '</tbody>';
   $('#ptPlan').innerHTML = `<thead><tr><th>週</th><th>主題</th><th>一年級國語</th><th>一年級英語</th><th>三年級國語</th><th>三年級英語</th></tr></thead><tbody>` + THEMES.map(t => {
     if (t.review) return `<tr><td>${t.w}</td><td>${t.pic} ${t.zh}</td><td colspan="4">複習第 ${t.review[0]}–${t.review[t.review.length - 1]} 週的生字、字母、單字與句型（隨機出題）</td></tr>`;
     const a = G1ZH[t.w], b = G1EN[t.w], c = G3ZH[t.w], d = G3EN[t.w];
