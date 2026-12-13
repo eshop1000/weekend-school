@@ -244,6 +244,7 @@ h1,h2,h3{margin:0;line-height:1.1}
 .pp p{max-width:70ch}
 .set{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:10px 0}
 .set label{display:grid;gap:4px;font-size:16px}
+.sel{padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:48px;font:16px system-ui}
 .set input[type=text]{padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:48px}
 .tog{display:flex;gap:10px;align-items:center;font-size:17px}
 .tog input{width:24px;height:24px}
@@ -262,6 +263,14 @@ h1,h2,h3{margin:0;line-height:1.1}
     </div>
     <label class="tog"><input type="checkbox" id="unlock">解鎖全部 12 週（不用照順序）</label>
     <p class="note" id="syncNote"></p>
+    <h3>發音設定</h3>
+    <div class="set">
+      <label>英文句子與短文的語音<select id="vEn" class="sel"></select></label>
+      <label>中文的語音<select id="vZh" class="sel"></select></label>
+    </div>
+    <div class="row" style="justify-content:flex-start"><button class="btn2" id="tEn">▶ 試聽英文句子</button><button class="btn2" id="tRec">▶ 試聽單字真人錄音</button><button class="btn2" id="tZh">▶ 試聽中文</button></div>
+    <label class="tog" style="margin-top:12px"><input type="checkbox" id="recOn">英文單字使用美國人真人錄音<span class="note" id="recNote"></span></label>
+    <p class="note">單字（cat、apple…）播放維基詞典的美式真人錄音，共 116 個；沒有錄音的單字、句子和短文用上面選的語音。iPad 可到「設定 → 輔助使用 → 朗讀內容 → 聲音 → 英文」下載「增強版／高品質」的美式語音（例如 Siri 語音），下載後回到這裡選它，聽起來最接近真人。</p>
     <h3>學習進度</h3>
     <div class="scroll"><table class="ptab" id="ptProg"></table></div>
     <h3>閱讀特訓進度</h3>
@@ -269,6 +278,9 @@ h1,h2,h3{margin:0;line-height:1.1}
     <h3>12 週課程總表</h3>
     <p>每週週末一次：每個孩子先做國語任務、再做英語任務，各約 20–30 分鐘。第 6 週、第 12 週是複習週，題目從前面幾週隨機抽出。</p>
     <div class="scroll"><table class="ptab" id="ptPlan"></table></div>
+    <h3>發音來源</h3>
+    <p>英文單字錄音來自 Wikimedia Commons／維基詞典，由母語人士錄製，依各檔案授權（CC BY-SA 3.0/4.0、CC0 或公有領域）使用；點檔案名稱可看錄音者與完整授權。</p>
+    <details><summary>單字錄音清單（116 個）</summary><div class="scroll"><table class="ptab" id="credits"></table></div></details>
     <h3>清除紀錄</h3>
     <div class="row" style="justify-content:flex-start"><button class="danger" data-reset="g1">清除一年級紀錄</button><button class="danger" data-reset="g3">清除三年級紀錄</button></div>
     <p class="note">筆順動畫使用開放筆順資料，少數字的筆順可能與台灣教育部標準略有不同，以學校教的為準。</p>
@@ -636,6 +648,12 @@ const READ = {
  }
 };
 </script>
+<script>const AUDIO = (() => { const L = {'': 'CC BY-SA 3.0', '4': 'CC BY-SA 4.0', '0': 'CC0', p: 'Public domain'}, o = {};
+  'cat:46 fish:3e!p dog:06 bear:c7 apple:9a brother:b6 egg:88 sister:47 dad:56 mom:81 bird:07 red:c9 milk:64 goat:01 hat:8b insect:ea lion:aa rice:f9 juice:0f!p kite:66!0 blue:85 pig:e4 green:c0 monkey:74 nose:7f yellow:8b gift:57 octopus:86 lantern:f1 mouth:52 umbrella:8a queen:d0 eyes:55 ears:06 tiger:ee rabbit:f0 sunny:c6 sun:4b:Sun yo-yo:15 book:3d watch:05 bag:e1 box:95 pencil:f9 van:0a teacher:74 cloudy:3a!4 car:01 one:1f two:47 ant:a0 zebra:4e moon:75 train:f0 bike:d5 bus:5e zoo:2d five:cf!p four:88!p father:b0 three:d4 bed:14 map:e0 mother:07 elephant:f2!p noodles:4b!p pen:86 kid:c7 bread:dc six:eb ten:4c net:28 lips:3f hen:38 run:a9 bug:b6 cup:57 family:61 pot:fe hot:28 fox:99 purple:bb chick:5f ship:a9 brown:29 white:4e shoe:44 lunch:14 chair:8b head:5c cake:89 lake:17 arm:b9 foot:33 hand:d2 leg:62 game:62 snake:d7 name:ce bone:2e home:37 cold:bf nine:9b scissors:74 taxi:6d rope:c6 ruler:21 crayon:f4!4 bee:8b sheep:82 ball:a8 twenty:c9 eleven:db!p fifteen:a4 twelve:d1 tree:d2'.split(' ').forEach(t => { const [a, lic = ''] = t.split('!'); const [w, d, f = w] = a.split(':'); const fn = 'En-us-' + f + '.ogg';
+    o[w] = ['https://upload.wikimedia.org/wikipedia/commons/transcoded/' + d[0] + '/' + d + '/' + fn + '/' + fn + '.mp3', L[lic], 'https://commons.wikimedia.org/wiki/File:' + fn]; });
+  return o; })();
+const SILENT = "data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA";
+</script>
 <script>const HZ={};</script>
 <script>
 {
@@ -670,7 +688,7 @@ function merge(r) {
     }
   }
   for (const k of ['g1', 'g3']) { const rr = r.kids[k]?.r || {}; const lr = (P.kids[k].r = P.kids[k].r || {}); for (const id in rr) if (!lr[id] || (rr[id].s || 0) > (lr[id].s || 0)) lr[id] = rr[id]; }
-  if ((r.t || 0) > (P.t || 0)) { P.unlockAll = !!r.unlockAll; P.kids.g1.name = r.kids.g1?.name || ''; P.kids.g3.name = r.kids.g3?.name || ''; P.t = r.t; }
+  if ((r.t || 0) > (P.t || 0)) { P.unlockAll = !!r.unlockAll; P.kids.g1.name = r.kids.g1?.name || ''; P.kids.g3.name = r.kids.g3?.name || ''; P.voiceEn = r.voiceEn || ''; P.voiceZh = r.voiceZh || ''; P.rec = r.rec !== false; P.t = r.t; }
 }
 (async () => {
   try {
@@ -700,14 +718,40 @@ let voices = [], ctts = null, tok = 0;
 const loadV = () => { try { voices = speechSynthesis.getVoices() || []; } catch (e) {} };
 loadV(); try { speechSynthesis.onvoiceschanged = () => { loadV(); ttsNote(); }; } catch (e) {}
 try { if (window.claude && claude.use) claude.use('tts').then(t => { ctts = t; ttsNote(); }).catch(() => {}); } catch (e) {}
-function voiceFor(lang) {
+const vlang = v => (v.lang || '').replace('_', '-').toLowerCase();
+const GOOD = /enhanced|premium|siri|neural|natural|online|增強|高品質/i;
+function voicesFor(lang) {
   const prefs = lang === 'zh' ? ['zh-tw', 'zh-hant', 'zh-hk', 'zh-cn', 'zh', 'cmn'] : ['en-us', 'en-gb', 'en'];
-  for (const p of prefs) { const v = voices.find(v => (v.lang || '').replace('_', '-').toLowerCase().startsWith(p)); if (v) return v; }
-  return null;
+  const rank = v => { const i = prefs.findIndex(p => vlang(v).startsWith(p)); return i < 0 ? 99 : i * 2 + (GOOD.test(v.name) ? 0 : 1); };
+  return voices.filter(v => rank(v) < 99).sort((x, y) => rank(x) - rank(y));
 }
-function stopSpeak() { tok++; try { speechSynthesis.cancel(); } catch (e) {} try { ctts && ctts.stop(); } catch (e) {} }
+function voiceFor(lang) {
+  const want = lang === 'zh' ? P.voiceZh : P.voiceEn;
+  if (want) { const v = voices.find(v => v.name === want); if (v) return v; }
+  return voicesFor(lang)[0] || null;
+}
+const AU = new Audio(); AU.preload = 'auto';
+const recOK = () => P.rec !== false && !/claude\.ai|claudeusercontent|claude\.site/.test(location.hostname);
+let auUnlocked = false;
+document.addEventListener('pointerdown', () => { if (auUnlocked) return; auUnlocked = true; try { AU.src = SILENT; AU.play().catch(() => {}); } catch (e) {} }, {capture: true});
+const recFor = (text, lang) => lang === 'en' && recOK() ? AUDIO[String(text).trim().replace(/[.!?]+$/, '').toLowerCase()] : null;
+function stopSpeak() { tok++; try { speechSynthesis.cancel(); } catch (e) {} try { ctts && ctts.stop(); } catch (e) {} try { AU.pause(); } catch (e) {} }
 function speak(text, lang = 'zh') {
-  stopSpeak(); const my = tok;
+  const rec = recFor(text, lang);
+  if (rec) {
+    stopSpeak(); const my = tok;
+    return new Promise(res => {
+      let fin = false; const end = ok => { if (!fin) { fin = true; res(ok && my === tok); } };
+      AU.onended = () => end(true);
+      AU.onerror = () => { if (fin) return; fin = true; ttsSpeak(text, lang, my).then(res); };
+      AU.src = rec[0];
+      const p = AU.play(); if (p && p.catch) p.catch(() => { if (!fin) { fin = true; ttsSpeak(text, lang, my).then(res); } });
+      setTimeout(() => end(true), 6000);
+    });
+  }
+  stopSpeak(); return ttsSpeak(text, lang, tok);
+}
+function ttsSpeak(text, lang, my) {
   return new Promise(res => {
     const v = voiceFor(lang);
     if (v && window.speechSynthesis) {
@@ -834,7 +878,7 @@ function splitZh(t) { return (t.match(/[^。！？]+[。！？]+」?/g) || [t]).
 
 function stepsG1en(w) {
   const d = G1EN[w], st = [];
-  st.push({type: 'cards', instr: '這週要學新的英文字母。聽它怎麼唸。', items: d.letters.map(([L, word, pic]) => ({big: L + L.toLowerCase(), cls: 'en', sub: word, pic, say: L + '. ' + L + ' is for ' + word + '. ' + word + '.', lang: 'en'}))});
+  st.push({type: 'cards', instr: '這週要學新的英文字母。聽它怎麼唸。', items: d.letters.map(([L, word, pic]) => ({big: L + L.toLowerCase(), cls: 'en', sub: word, pic, say: [L + '. ' + L + ' is for', word, word], lang: 'en'}))});
   st.push({type: 'trace', instr: '用手指沿著灰色的字母描一描。', letters: d.letters.flatMap(([L]) => [L, L.toLowerCase()])});
   d.letters.forEach(([L], i) => { const low = i % 2 === 1; const f = c => low ? c.toLowerCase() : c; st.push(mcq('聽一聽，是哪一個字母？', {ear: true, say: L, lang: 'en'}, f(L), others(ABC, L, 2).map(f), 'abc')); });
   const allL = Object.values(G1EN).flatMap(x => x.letters);
@@ -946,15 +990,16 @@ R.cards = (st, el, cur) => {
     const it = st.items[i]; seen.add(i);
     cd.innerHTML = (it.pic ? `<span class="pic">${it.pic}</span>` : '') + (it.big ? `<span class="big ${it.cls || ''}">${esc(it.big)}</span>` : '') + (it.sub ? `<span class="sub ${it.lang === 'en' ? 'en' : ''}">${esc(it.sub)}</span>` : '') + (it.note ? `<span class="note ${it.ncls || ''}">${esc(it.note)}</span>` : '');
     if (n > 1) el.querySelector('#dots').innerHTML = st.items.map((_, j) => `<i class="${seen.has(j) ? 'on' : ''}"></i>`).join('');
-    if (speakIt) say(intro ? [[st.instr, 'zh'], [it.say, it.lang]] : [[it.say, it.lang]]);
+    if (speakIt) say(intro ? [[st.instr, 'zh'], ...segs(it)] : segs(it));
     if (seen.size === n) setDone();
   };
-  cd.onclick = () => say([[st.items[i].say, st.items[i].lang]]);
+  const segs = it => (Array.isArray(it.say) ? it.say : [it.say]).map(s => [s, it.lang]);
+  cd.onclick = () => say(segs(st.items[i]));
   if (n > 1) {
     el.querySelector('#cp').onclick = () => { i = (i - 1 + n) % n; draw(true); };
     el.querySelector('#cn').onclick = () => { i = (i + 1) % n; draw(true); };
   }
-  L.replay = () => say([[st.items[i].say, st.items[i].lang]]);
+  L.replay = () => say(segs(st.items[i]));
   draw(true, true);
 };
 /* mcq */
@@ -1267,7 +1312,15 @@ const pb = $('#parentBtn');
 pb.addEventListener('pointerdown', () => { holdT = setTimeout(() => go('parent'), 2000); });
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => pb.addEventListener(ev, () => clearTimeout(holdT)));
 pb.addEventListener('keydown', e => { if (e.key === 'Enter') go('parent'); });
+function rVoice() {
+  const opt = (lang, cur) => { const vs = voicesFor(lang); return `<option value="">自動（建議）${vs[0] ? '：' + esc(vs[0].name) : ''}</option>` + vs.map(v => `<option value="${esc(v.name)}" ${v.name === cur ? 'selected' : ''}>${esc(v.name)}（${esc(v.lang)}）</option>`).join(''); };
+  $('#vEn').innerHTML = opt('en', P.voiceEn); $('#vZh').innerHTML = opt('zh', P.voiceZh);
+  $('#recOn').checked = P.rec !== false;
+  $('#recNote').textContent = /claude\.ai|claudeusercontent|claude\.site/.test(location.hostname) ? '（claude.ai 版無法播放外部錄音，單字會用上面選的語音；用平板網址版才有真人錄音）' : '';
+  $('#credits').innerHTML = `<thead><tr><th>單字</th><th>授權</th><th>檔案頁（含錄音者）</th></tr></thead><tbody>` + Object.entries(AUDIO).map(([w, a]) => `<tr><td>${esc(w)}</td><td>${esc(a[1])}</td><td><a href="${esc(a[2])}" target="_blank" rel="noopener">${esc(a[2].split('File:')[1])}</a></td></tr>`).join('') + '</tbody>';
+}
 function rParent() {
+  rVoice();
   $('#n1').value = P.kids.g1.name; $('#n3').value = P.kids.g3.name; $('#unlock').checked = !!P.unlockAll;
   $('#syncNote').textContent = synced ? '進度會同步到你的帳號：用同一個帳號在其他裝置打開，也看得到。' : '進度存在這台裝置的瀏覽器裡。';
   const cell = (k, w, s) => { const r = rec(k, w, s); return r ? `<span class="stars">${starStr(r.s)}</span> <small>${esc(r.d || '')}</small>` : '—'; };
@@ -1283,6 +1336,13 @@ const setT = () => { P.t = Date.now(); save(); };
 $('#n1').addEventListener('change', e => { P.kids.g1.name = e.target.value.trim(); setT(); rParent(); });
 $('#n3').addEventListener('change', e => { P.kids.g3.name = e.target.value.trim(); setT(); rParent(); });
 $('#unlock').addEventListener('change', e => { P.unlockAll = e.target.checked; setT(); });
+$('#vEn').addEventListener('change', e => { P.voiceEn = e.target.value; setT(); });
+$('#vZh').addEventListener('change', e => { P.voiceZh = e.target.value; setT(); });
+$('#recOn').addEventListener('change', e => { P.rec = e.target.checked; setT(); });
+$('#tEn').addEventListener('click', () => say([['Hello! Today we will read a story about a little frog.', 'en']]));
+$('#tRec').addEventListener('click', () => say([['apple', 'en'], ['elephant', 'en']]));
+$('#tZh').addEventListener('click', () => say([['你好，今天我們一起來讀故事。', 'zh']]));
+try { speechSynthesis.addEventListener('voiceschanged', () => { if (view === 'parent') rVoice(); }); } catch (e) {}
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-reset]'); if (!b) return;
   const k = b.dataset.reset;
