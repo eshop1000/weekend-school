@@ -226,6 +226,28 @@ h1,h2,h3{margin:0;line-height:1.1}
 .exp b{color:var(--ok)}
 </style>
 <style>
+.spk-card .say{font:700 clamp(30px,7vw,46px)/1.25 var(--abc);color:var(--ink)}
+.spk-card .say span{border-radius:8px;padding:0 3px}
+.say .hit,.say span.hit{background:color-mix(in srgb,var(--ok) 25%,transparent)}
+.say .miss,.say span.miss{background:color-mix(in srgb,var(--no) 25%,transparent);text-decoration:underline wavy var(--no)}
+.spbox{display:grid;gap:10px;justify-items:center;width:min(100%,560px)}
+.microw{display:flex;gap:16px;align-items:center}
+.mic{width:96px;height:96px;border-radius:50%;background:var(--no);color:#fff;font-size:44px;box-shadow:0 6px 0 #9c2f2f}
+.mic:disabled{background:var(--line);box-shadow:none}
+.mic.on{animation:pulse .8s ease-in-out infinite;background:#ff3b3b}
+.heard{font-size:20px;text-align:center;min-height:1.5em;font-family:var(--abc)}
+.chat{display:flex;flex-direction:column;gap:12px;width:min(100%,640px)}
+.bub{display:flex;gap:10px;align-items:flex-end;max-width:88%;font:22px/1.4 var(--abc)}
+.bub>span:not(.ava){background:var(--card);border:3px solid var(--line);border-radius:20px;padding:10px 16px;display:block}
+.bub.a{align-self:flex-start}.bub.k{align-self:flex-end}
+.bub.k>span:not(.ava){background:var(--en2);border-color:var(--en)}
+.bub.k.wait>span:not(.ava){animation:pulse 1.4s ease-in-out infinite}
+.bub.k.ok>span:not(.ava){border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card))}
+.bub.k.skip>span:not(.ava){opacity:.6}
+.bub small{display:block;font:14px var(--kai);color:var(--mute)}
+.ava{font-size:34px}.bpic{display:block;font-size:44px;line-height:1}
+</style>
+<style>
 .end{text-align:center;display:grid;gap:14px;justify-items:center;padding-top:20px}
 .end .stk{font-size:120px;line-height:1;animation:pop .6s}
 @keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
@@ -270,6 +292,7 @@ h1,h2,h3{margin:0;line-height:1.1}
     </div>
     <div class="row" style="justify-content:flex-start"><button class="btn2" id="tEn">▶ 試聽英文句子</button><button class="btn2" id="tRec">▶ 試聽單字真人錄音</button><button class="btn2" id="tZh">▶ 試聽中文</button></div>
     <label class="tog" style="margin-top:12px"><input type="checkbox" id="recOn">英文單字使用美國人真人錄音<span class="note" id="recNote"></span></label>
+    <label class="tog" style="margin-top:8px"><input type="checkbox" id="srOn">英語開口練習（跟我唸、英語對話，用麥克風辨識）<span class="note" id="srNote"></span></label>
     <p class="note">單字（cat、apple…）播放維基詞典的美式真人錄音，共 116 個；沒有錄音的單字、句子和短文用上面選的語音。iPad 可到「設定 → 輔助使用 → 朗讀內容 → 聲音 → 英文」下載「增強版／高品質」的美式語音（例如 Siri 語音），下載後回到這裡選它，聽起來最接近真人。</p>
     <h3>學習進度</h3>
     <div class="scroll"><table class="ptab" id="ptProg"></table></div>
@@ -647,6 +670,34 @@ const READ = {
   ]
  }
 };
+
+/* ---------- 英語對話（A=平板說、K=孩子說；* 可自由填，第三欄為示範用字） ---------- */
+const TALK = {
+ g1: {
+  1: [['A','Hi! Who is this?','👩'],['K','This is my mom.'],['A','Who is this?','👨'],['K','This is my dad.']],
+  2: [['A','What do you see?','🐦'],['K','I see a bird.'],['A','What do you see?','🐱'],['K','I see a cat.']],
+  3: [['A','What do you like?','🥛'],['K','I like milk.'],['A','Do you like rice?','🍚'],['K','Yes, I do.']],
+  4: [['A','Happy New Year!','🧧'],['K','Happy New Year!'],['A','Here is a red envelope for you.','🧧'],['K','Thank you!']],
+  5: [['A','What color is it?','🔵'],['K','It is blue.'],['A','What color is it?','🟡'],['K','It is yellow.']],
+  7: [['A','What is this?','👃'],['K','It is my nose.'],['A','What is this?','👄'],['K','It is my mouth.']],
+  8: [['A','How is the weather?','☀️'],['K','It is sunny.'],['A','How is the weather?','🌧️'],['K','It is rainy.']],
+  9: [['A','What do you have?','📖'],['K','I have a book.'],['A','What do you have?','✏️'],['K','I have a pencil.']],
+  10: [['A','How do you go to school?','🚌'],['K','I go by bus.'],['A','Bye-bye!','👋'],['K','Goodbye!']],
+  11: [['A','How many apples?','🍎🍎🍎'],['K','Three apples.'],['A','How old are you?','🎂'],['K','I am * years old.','seven']]
+ },
+ g3: {
+  1: [['A',"Hi, I'm Amy. What's your name?",'👧'],['K','My name is *.','Ben'],['A','Who is he?','👦'],['K','He is my brother.'],['A','Who is she?','👵'],['K','She is my grandma.']],
+  2: [['A','What is it?','🐯'],['K',"It's a tiger."],['A','Can it fly?','🐯'],['K',"No, it can't."],['A','What animal do you like?','🐾'],['K','I like *.','monkeys']],
+  3: [['A','What do you want?','🧃'],['K','I want some juice.'],['A','Do you like noodles?','🍜'],['K','Yes, I do.'],['A','Here you are.','🍜'],['K','Thank you.']],
+  4: [['A','Happy Chinese New Year!','🧧'],['K','Happy New Year to you, too!'],['A','What do you eat?','🥟'],['K','I eat dumplings.'],['A','Here is a red envelope for you.','🧧'],['K','Thank you very much!']],
+  5: [['A','What color is it?','🟣'],['K',"It's purple."],['A','What color is the sun?','☀️'],['K',"It's orange."],['A',"What's your favorite color?",'🎨'],['K','I like *.','pink']],
+  7: [['A','How many hands do you have?','🙌'],['K','I have two hands.'],['A','How many legs does a dog have?','🐶'],['K','It has four legs.'],['A','Touch your head.','🙆'],['K','OK!']],
+  8: [['A',"How's the weather today?",'🌧️'],['K',"It's rainy."],['A','Is it cold?','🥶'],['K','Yes, it is.'],['A',"Let's play a game!",'🎮'],['K',"OK, let's go!"]],
+  9: [['A',"What's this?",'📏'],['K',"It's a ruler."],['A','Is this your pencil?','✏️'],['K','Yes, it is.'],['A','Can I use your crayon?','🖍️'],['K','Sure. Here you are.']],
+  10: [['A','How do you go to school?','🚌'],['K','I go by bus.'],['A','How do you go to the park?','🚶'],['K','I walk.'],['A','See you tomorrow!','👋'],['K','See you!']],
+  11: [['A','Can I help you?','🧸'],['K','How much is this ball?'],['A',"It's fifteen dollars.",'⚽'],['K','OK, I want it.'],['A','Thank you. Have a nice day!','😊'],['K','You too. Bye!']]
+ }
+};
 </script>
 <script>const AUDIO = (() => { const L = {'': 'CC BY-SA 3.0', '4': 'CC BY-SA 4.0', '0': 'CC0', p: 'Public domain'}, o = {};
   'cat:46 fish:3e!p dog:06 bear:c7 apple:9a brother:b6 egg:88 sister:47 dad:56 mom:81 bird:07 red:c9 milk:64 goat:01 hat:8b insect:ea lion:aa rice:f9 juice:0f!p kite:66!0 blue:85 pig:e4 green:c0 monkey:74 nose:7f yellow:8b gift:57 octopus:86 lantern:f1 mouth:52 umbrella:8a queen:d0 eyes:55 ears:06 tiger:ee rabbit:f0 sunny:c6 sun:4b:Sun yo-yo:15 book:3d watch:05 bag:e1 box:95 pencil:f9 van:0a teacher:74 cloudy:3a!4 car:01 one:1f two:47 ant:a0 zebra:4e moon:75 train:f0 bike:d5 bus:5e zoo:2d five:cf!p four:88!p father:b0 three:d4 bed:14 map:e0 mother:07 elephant:f2!p noodles:4b!p pen:86 kid:c7 bread:dc six:eb ten:4c net:28 lips:3f hen:38 run:a9 bug:b6 cup:57 family:61 pot:fe hot:28 fox:99 purple:bb chick:5f ship:a9 brown:29 white:4e shoe:44 lunch:14 chair:8b head:5c cake:89 lake:17 arm:b9 foot:33 hand:d2 leg:62 game:62 snake:d7 name:ce bone:2e home:37 cold:bf nine:9b scissors:74 taxi:6d rope:c6 ruler:21 crayon:f4!4 bee:8b sheep:82 ball:a8 twenty:c9 eleven:db!p fifteen:a4 twelve:d1 tree:d2'.split(' ').forEach(t => { const [a, lic = ''] = t.split('!'); const [w, d, f = w] = a.split(':'); const fn = 'En-us-' + f + '.ogg';
@@ -688,7 +739,7 @@ function merge(r) {
     }
   }
   for (const k of ['g1', 'g3']) { const rr = r.kids[k]?.r || {}; const lr = (P.kids[k].r = P.kids[k].r || {}); for (const id in rr) if (!lr[id] || (rr[id].s || 0) > (lr[id].s || 0)) lr[id] = rr[id]; }
-  if ((r.t || 0) > (P.t || 0)) { P.unlockAll = !!r.unlockAll; P.kids.g1.name = r.kids.g1?.name || ''; P.kids.g3.name = r.kids.g3?.name || ''; P.voiceEn = r.voiceEn || ''; P.voiceZh = r.voiceZh || ''; P.rec = r.rec !== false; P.t = r.t; }
+  if ((r.t || 0) > (P.t || 0)) { P.unlockAll = !!r.unlockAll; P.kids.g1.name = r.kids.g1?.name || ''; P.kids.g3.name = r.kids.g3?.name || ''; P.voiceEn = r.voiceEn || ''; P.voiceZh = r.voiceZh || ''; P.rec = r.rec !== false; P.sr = r.sr !== false; P.t = r.t; }
 }
 (async () => {
   try {
@@ -887,8 +938,10 @@ function stepsG1en(w) {
   st.push(orderStep('照字母的順序排排看。', ABC.slice(Math.max(0, last - 5), last), 'en'));
   st.push({type: 'cards', instr: '學新單字。點卡片可以再聽一次。', items: d.words.map(([wd, pic]) => ({pic, sub: wd, say: wd, lang: 'en'}))});
   d.words.forEach(([wd, pic]) => st.push(mcq('聽一聽，是哪一張圖？', {ear: true, say: wd, lang: 'en'}, pic, others(d.words, d.words.find(x => x[0] === wd), 2).map(x => x[1]), 'pic')));
+  if (srOn()) st.push({type: 'speak', instr: '換你唸唸看！先聽示範，再按麥克風說出來。', items: d.words.map(([wd, pic]) => ({text: wd, pic}))});
   st.push({type: 'cards', instr: '聽一聽這些句子。', items: d.sents.map(([s, pic]) => ({pic, note: s, ncls: 'en', say: s, lang: 'en'}))});
   sample(d.sents, 2).forEach(sx => st.push(mcq('聽句子，選出對的圖。', {ear: true, say: sx[0], lang: 'en'}, sx[1], others(d.sents, sx, 2).map(x => x[1]), 'pic')));
+  if (srOn() && TALK.g1[w]) st.push({type: 'talk', instr: '英語對話時間！平板先說，換你回答。', lines: TALK.g1[w]});
   return st;
 }
 function stepsG3en(w) {
@@ -896,13 +949,16 @@ function stepsG3en(w) {
   const [pname, pl, pw] = d.ph;
   st.push({type: 'cards', instr: '自然發音：聽聽這個音，還有用到它的單字。', items: [{big: pl, cls: 'en', sub: pname, say: pw.map(x => x[0]).join(', '), lang: 'en'}, ...pw.map(([wd, pic]) => ({pic, sub: wd, say: wd, lang: 'en'}))]});
   sample(pw.filter(x => x[0].length <= 5), 3).forEach(([wd, pic]) => st.push({type: 'spell', instr: '聽單字，把字母拼出來。', word: wd, pic}));
+  if (srOn()) st.push({type: 'speak', instr: '換你唸唸看！注意這個音怎麼發。', items: sample(pw, 3).map(([wd, pic]) => ({text: wd, pic}))});
   st.push({type: 'cards', instr: '這週的新單字。', items: d.words.map(([wd, pic]) => ({pic, sub: wd, say: wd, lang: 'en'}))});
   sample(d.words, 3).forEach(x => st.push(mcq('聽一聽，是哪一張圖？', {ear: true, say: x[0], lang: 'en'}, x[1], others(d.words, x, 2).map(y => y[1]), 'pic')));
   sample(d.words, 3).forEach(x => st.push(mcq('看圖，選出正確的英文。', {pic: x[1]}, x[0], others(d.words, x, 2).map(y => y[0]), 'en')));
   st.push({type: 'cards', instr: '學句型：一問一答。', items: d.pats.map(([q, a, pic]) => ({pic, sub: q, note: a, ncls: 'en', say: q + ' ' + a, lang: 'en'}))});
   d.orders.forEach(o => st.push(orderStep('把英文單字排成句子。', o, 'en')));
+  if (srOn() && TALK.g3[w]) st.push({type: 'talk', instr: '英語對話時間！平板先說，換你回答。', lines: TALK.g3[w]});
   st.push({type: 'read', instr: '聽一聽，也跟著讀這篇英文短文。', title: d.read.title, lines: d.read.text, lang: 'en'});
   d.read.qs.forEach(([q, o]) => st.push(mcq('回答短文的問題。', {text: q, say: q, lang: 'en', en: true}, o[0], o.slice(1), 'en long')));
+  if (srOn()) st.push({type: 'speak', instr: '把短文裡的句子唸出來。', items: sample(d.read.text.filter(s => s.split(' ').length <= 8), 2).map(s => ({text: s, pic: '📖'}))});
   return st;
 }
 function stepsReview(k, s, weeks, big) {
@@ -927,12 +983,14 @@ function stepsReview(k, s, weeks, big) {
     sample(W, N(6)).forEach(x => st.push(mcq('聽一聽，是哪一張圖？', {ear: true, say: x[0], lang: 'en'}, x[1], sample(W.filter(y => y[1] !== x[1] && y[0] !== x[0]), 2).map(y => y[1]), 'pic')));
     const last = big ? 26 : ABC.indexOf(G1EN[weeks[weeks.length - 1]].letters.slice(-1)[0][0]) + 1;
     st.push(orderStep('照字母的順序排排看。', ABC.slice(last - 6, last), 'en'));
+    if (srOn()) { st.push({type: 'speak', instr: '複習：換你唸唸看！', items: sample(W, 4).map(([t, pic]) => ({text: t, pic}))}); st.push({type: 'talk', instr: '複習對話！', lines: TALK.g1[pick(weeks)]}); }
   } else {
     const W = weeks.flatMap(w => G3EN[w].words), PW = weeks.flatMap(w => G3EN[w].ph[2]), O = weeks.flatMap(w => G3EN[w].orders);
     sample(W, N(4)).forEach(x => st.push(mcq('聽一聽，是哪一張圖？', {ear: true, say: x[0], lang: 'en'}, x[1], sample(W.filter(y => y[1] !== x[1]), 2).map(y => y[1]), 'pic')));
     sample(W, N(4)).forEach(x => st.push(mcq('看圖，選出正確的英文。', {pic: x[1]}, x[0], sample(W.filter(y => y[0] !== x[0] && y[1] !== x[1]), 2).map(y => y[0]), 'en')));
     sample(PW.filter(x => x[0].length <= 5), N(3)).forEach(([wd, pic]) => st.push({type: 'spell', instr: '聽單字，把字母拼出來。', word: wd, pic}));
     sample(O, N(2)).forEach(o => st.push(orderStep('把英文單字排成句子。', o, 'en')));
+    if (srOn()) { st.push({type: 'speak', instr: '複習：換你唸唸看！', items: sample(W, 3).map(([t, pic]) => ({text: t, pic}))}); st.push({type: 'talk', instr: '複習對話！', lines: TALK.g3[pick(weeks)]}); }
   }
   return shuffleReview(st);
 }
@@ -942,6 +1000,7 @@ function buildSteps(k, w, s) {
   if (t.review) return stepsReview(k, s, t.review, w === 12);
   return ({g1zh: stepsG1zh, g3zh: stepsG3zh, g1en: stepsG1en, g3en: stepsG3en})[k + s](w);
 }
+
 
 /* ---------- lesson engine ---------- */
 let L = null;
@@ -1260,6 +1319,7 @@ function buildRead(k, rl, i) {
   st.push({type: 'cards', instr: '閱讀三步驟，記起來！', items: [{big: '①②③', cls: 'mid', note: g1 ? '① 先仔細聽文章　② 再聽題目　③ 回到文章找答案' : '① 先讀文章，抓重點　② 看清楚題目在問什麼　③ 回到文章找證據，再選答案', say: g1 ? '第一，先仔細聽文章。第二，再聽題目。第三，回到文章找答案。' : '第一，先讀文章，抓重點。第二，看清楚題目在問什麼。第三，回到文章找證據，再選答案。', lang: 'zh'}]});
   st.push({type: 'read', instr: rl === 'en' ? '聽一聽這篇英文短文，也跟著讀。' : '聽一聽這篇文章，也跟著讀一讀。', title: p.t, lines, lang: rl});
   p.qs.forEach(([tp, q, o, ev]) => { const opts = shuffle(o); st.push({type: 'rq', instr: '', tp, q, opts, ans: opts.indexOf(o[0]), ev, lines, title: p.t, lang: rl, readOpts: g1 || rl === 'en'}); });
+  if (rl === 'en' && srOn()) st.push({type: 'speak', instr: '最後，把文章裡的句子唸出來。', items: sample(lines.filter(s => s.split(' ').length <= 9), g1 ? 2 : 3).map(s => ({text: s, pic: '📖'}))});
   return st;
 }
 R.rq = (st, el, cur) => {
@@ -1306,6 +1366,143 @@ function finishRead() {
   stage.querySelector('#eList').onclick = () => { L = null; go('reading'); };
   L.replay = null;
 }
+
+/* ---------- speaking practice (speech recognition) ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const srOn = () => P.sr !== false;
+const NUMW = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+const HOMO = {cat: ['kat'], two: ['to', 'too'], four: ['for'], one: ['won'], eight: ['ate'], bee: ['be', 'b'], red: ['read'], sun: ['son'], ok: ['okay', 'o.k'], hi: ['high'], see: ['sea', 'c'], you: ['u'], are: ['r'], i: ['eye'], eyes: ['ice', 'is'], night: ['knight'], ant: ['aunt'], hen: ['and'], pen: ['pan'], bye: ['by', 'buy'], goodbye: ['good-bye'], yoyo: ['yo'], tree: ['three'], three: ['tree', 'free'], ten: ['tin'], hat: ['had', 'hut'], bed: ['bad'], net: ['nat'], six: ['sex', 'sick'], cup: ['cop'], van: ['ban', 'fan'], fan: ['van'], lake: ['like'], hot: ['hat', 'hut']};
+const STOP = new Set(['i', 'a', 'an', 'the', 'is', 'am', 'are', 'it', 'to', 'my', 'you', 'this', 'do', 'does', 'of', 'in', 'at', 'and', 'some', 'we', 'he', 'she', 'his', 'her', 'too', 'very', 'so', 'us']);
+const LENIENT = new Set(['hen', 'pen', 'hat', 'bed', 'net', 'six', 'cup', 'van', 'fan', 'lake', 'hot', 'tree', 'three', 'ten', 'eyes', 'ant']);
+function normTok(s) {
+  s = ' ' + String(s).toLowerCase().replace(/[’`]/g, "'") + ' ';
+  const C = {"it's": 'it is', 'its': 'it is', 'whats': 'what is', 'hows': 'how is', 'im': 'i am', 'cant': 'can not', 'lets': 'let us', "what's": 'what is', "how's": 'how is', "i'm": 'i am', "can't": 'can not', 'cannot': 'can not', "let's": 'let us', "i'll": 'i will', "don't": 'do not', "doesn't": 'does not', "that's": 'that is', "he's": 'he is', "she's": 'she is', 'okay': 'ok', 'o.k.': 'ok', 'bye-bye': 'bye bye', 'good-bye': 'goodbye', 'good bye': 'goodbye', 'yo-yo': 'yoyo', 'yo yo': 'yoyo', 'mommy': 'mom', 'daddy': 'dad'};
+  for (const k in C) s = s.split(' ' + k + ' ').join(' ' + C[k] + ' ').split(' ' + k).join(' ' + C[k]);
+  return s.replace(/[^a-z0-9* ]+/g, ' ').trim().split(/\s+/).filter(Boolean).map(t => /^\d+$/.test(t) && +t <= 20 ? NUMW[+t] : t);
+}
+const lev = (x, y) => { const d = Array.from({length: x.length + 1}, (_, i) => [i]); for (let j = 1; j <= y.length; j++) d[0][j] = j; for (let i = 1; i <= x.length; i++) for (let j = 1; j <= y.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1)); return d[x.length][y.length]; };
+const tokOK = (want, got) => got === want || (HOMO[want] || []).includes(got) || (want.length >= 3 && (got.startsWith(want) || want.startsWith(got)) && Math.abs(got.length - want.length) <= 2 && Math.min(got.length, want.length) >= 3);
+/* returns {ok, marks:[bool per target token], heard} using best of the alternatives */
+function judge(target, alts) {
+  const T = normTok(target), star = T.includes('*'), fixed = T.filter(t => t !== '*');
+  let best = {score: -1, marks: [], heard: alts[0] || ''};
+  for (const alt of alts) {
+    const H = normTok(alt);
+    const used = new Set();
+    const marks = fixed.map(w => { const k = H.findIndex((h, i) => !used.has(i) && tokOK(w, h)); if (k >= 0) { used.add(k); return true; } return false; });
+    const hit = marks.filter(Boolean).length;
+    let score = fixed.length ? hit / fixed.length : 1;
+    if (star && H.length <= hit) score -= .5;
+    if (score > best.score) best = {score, marks, heard: alt};
+  }
+  const need = fixed.length <= 2 ? 1 : fixed.length <= 4 ? .75 : .7;
+  const content = fixed.map((w, k) => STOP.has(w) ? -1 : k).filter(k => k >= 0);
+  const cMiss = content.filter(k => !best.marks[k]).length;
+  return {ok: best.score >= need && cMiss <= Math.floor(content.length / 5), marks: best.marks, heard: best.heard};
+}
+let recNow = null;
+function listen() {
+  return new Promise((res, rej) => {
+    if (!SR) return rej('unsupported');
+    stopSpeak();
+    const r = new SR(); recNow = r;
+    r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 5; r.continuous = false;
+    let got = null;
+    r.onresult = e => { got = [...e.results[0]].map(x => x.transcript); };
+    r.onerror = e => { if (!got) { got = []; rej(e.error || 'error'); } };
+    r.onend = () => { recNow = null; res(got || []); };
+    try { r.start(); } catch (e) { rej('start'); }
+    setTimeout(() => { try { r.stop(); } catch (e) {} }, 7000);
+  });
+}
+const stopListen = () => { try { recNow && recNow.abort(); } catch (e) {} recNow = null; };
+const fillStar = (t, f) => t.replace('*', f || '...');
+const showStar = t => esc(t).replace('*', '<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>');
+const SRERR = {'not-allowed': '沒有麥克風權限，請家長在平板的設定裡允許這個網站使用麥克風。', 'service-not-allowed': '這台平板的語音辨識沒有開，請家長在設定裡開啟「聽寫」功能。', 'unsupported': '這台裝置不支援語音辨識，先跟著唸，唸完按「我唸好了」。', 'audio-capture': '找不到麥克風。', 'network': '語音辨識需要網路，請確認有連上網路。'};
+/* one speaking turn: renders mic UI into box; resolves {ok, tries} */
+function micTurn(box, target, model, cur) {
+  return new Promise(done => {
+    let tries = 0, busy = false;
+    box.innerHTML = `<div class="microw"><button class="btn2" data-a="hear">🔊 聽示範</button><button class="mic" data-a="mic" aria-label="按下後說英文">🎤</button></div><div class="heard" aria-live="polite"></div><div class="row"><button class="btn2 hide" data-a="skip">先跳過 →</button><button class="btn2 hide" data-a="self">✔ 我唸好了</button></div>`;
+    const heard = box.querySelector('.heard'), mic = box.querySelector('.mic');
+    const showSkip = () => box.querySelector('[data-a=skip]').classList.remove('hide');
+    if (!SR) { heard.textContent = SRERR.unsupported; box.querySelector('[data-a=self]').classList.remove('hide'); mic.disabled = true; }
+    box.onclick = async e => {
+      const b = e.target.closest('[data-a]'); if (!b || busy) return;
+      const act = b.dataset.a;
+      if (act === 'hear') { stopListen(); say([[model, 'en']]); return; }
+      if (act === 'skip') { stopListen(); done({ok: false, tries}); return; }
+      if (act === 'self') { done({ok: true, tries: 1, self: true}); return; }
+      busy = true; mic.classList.add('on'); heard.textContent = '請說英文⋯⋯';
+      let alts = [];
+      try { alts = await listen(); } catch (err) { busy = false; mic.classList.remove('on'); heard.textContent = SRERR[err] || '語音辨識出了點問題，再按一次麥克風試試。'; if (err === 'not-allowed' || err === 'service-not-allowed' || err === 'unsupported') { box.querySelector('[data-a=self]').classList.remove('hide'); showSkip(); } return; }
+      busy = false; mic.classList.remove('on');
+      if (!L || L.cur !== cur) return;
+      tries++;
+      if (!alts.length) { heard.textContent = '沒有聽到聲音，靠近一點、大聲一點再說一次。'; if (tries >= 3) showSkip(); return; }
+      const r = judge(target, alts);
+      heard.innerHTML = '我聽到：<b>' + esc(r.heard) + '</b>';
+      if (r.ok) { beep(true); heard.innerHTML += ' ✔'; done({ok: true, tries, marks: r.marks}); }
+      else { beep(false); done.fail && done.fail(r); box.dispatchEvent(new CustomEvent('miss', {detail: r})); if (tries >= 2) showSkip(); say([[tries >= 2 ? '沒關係，聽一次示範，再試一次。' : '差一點點，再說一次！', 'zh']]).then(() => { if (tries >= 2 && L && L.cur === cur) say([[model, 'en']]); }); }
+    };
+  });
+}
+R.speak = (st, el, cur) => {
+  let i = 0;
+  el.insertAdjacentHTML('beforeend', `<div class="card spk-card"><span class="pic" id="spPic"></span><span class="say en" id="spTxt"></span><span class="note" id="spN"></span></div><div id="spBox" class="spbox"></div>`);
+  const box = el.querySelector('#spBox');
+  const run = async (intro) => {
+    const it = st.items[i];
+    el.querySelector('#spPic').textContent = it.pic || '';
+    el.querySelector('#spTxt').innerHTML = esc(it.text).split(' ').map((w, k) => `<span data-k="${k}">${w}</span>`).join(' ');
+    el.querySelector('#spN').textContent = (i + 1) + ' / ' + st.items.length;
+    const p = micTurn(box, it.text, it.text, cur);
+    box.addEventListener('miss', e => { const m = e.detail.marks; el.querySelectorAll('#spTxt [data-k]').forEach((s, k) => { s.className = m[k] === false ? 'miss' : m[k] ? 'hit' : ''; }); });
+    say([...(intro ? [[st.instr, 'zh']] : []), [it.text, 'en']]);
+    const r = await p;
+    if (!L || L.cur !== cur) return;
+    scored(r.ok && r.tries <= 2);
+    if (r.ok) { el.querySelectorAll('#spTxt [data-k]').forEach(s => s.className = 'hit'); await say([[r.self ? '很好！' : pick(['唸得很好！', '好棒的發音！', 'Great job!', '說得很清楚！']), r.self ? 'zh' : 'zh']]); }
+    i++;
+    if (i >= st.items.length) { setDone(); say([['全部唸完了！按下一步。', 'zh']]); box.innerHTML = ''; }
+    else run(false);
+  };
+  L.replay = () => say([[st.items[i].text, 'en']]);
+  L.cleanup = stopListen;
+  run(true);
+};
+R.talk = (st, el, cur) => {
+  el.insertAdjacentHTML('beforeend', `<div class="chat" id="chat"></div><div id="tkBox" class="spbox"></div>`);
+  const chat = el.querySelector('#chat'), box = el.querySelector('#tkBox');
+  let i = 0;
+  const add = (who, html) => { chat.insertAdjacentHTML('beforeend', `<div class="bub ${who}">${html}</div>`); const b = chat.lastElementChild; b.scrollIntoView({block: 'nearest', behavior: 'smooth'}); return b; };
+  const step = async (intro) => {
+    if (!L || L.cur !== cur) return;
+    if (i >= st.lines.length) { box.innerHTML = ''; setDone(); say([['對話完成！你說得很好，按下一步。', 'zh']]); return; }
+    const [who, text, extra] = st.lines[i];
+    if (who === 'A') {
+      add('a', `<span class="ava">🤖</span><span>${extra ? `<span class="bpic">${extra}</span>` : ''}${esc(text)}</span>`);
+      box.innerHTML = '';
+      L.replay = () => say([[text, 'en']]);
+      await say([...(intro ? [[st.instr, 'zh']] : []), [text, 'en']]);
+      i++; step(false); return;
+    }
+    const model = fillStar(text, extra);
+    const b = add('k', `<span>${showStar(text)}${text.includes('*') ? '<small>（底線換成你自己的答案）</small>' : ''}</span><span class="ava">🧒</span>`);
+    b.classList.add('wait');
+    L.replay = () => say([[model, 'en']]);
+    say([['換你說：', 'zh'], [model, 'en']]);
+    const r = await micTurn(box, text, model, cur);
+    if (!L || L.cur !== cur) return;
+    scored(r.ok && r.tries <= 2);
+    b.classList.remove('wait'); b.classList.add(r.ok ? 'ok' : 'skip');
+    if (r.ok) await say([[pick(['說得好！', 'Good job!', '很棒！']), 'zh']]);
+    i++; step(false);
+  };
+  L.cleanup = stopListen;
+  step(true);
+};
+
 /* ---------- parent ---------- */
 let holdT = null;
 const pb = $('#parentBtn');
@@ -1316,6 +1513,8 @@ function rVoice() {
   const opt = (lang, cur) => { const vs = voicesFor(lang); return `<option value="">自動（建議）${vs[0] ? '：' + esc(vs[0].name) : ''}</option>` + vs.map(v => `<option value="${esc(v.name)}" ${v.name === cur ? 'selected' : ''}>${esc(v.name)}（${esc(v.lang)}）</option>`).join(''); };
   $('#vEn').innerHTML = opt('en', P.voiceEn); $('#vZh').innerHTML = opt('zh', P.voiceZh);
   $('#recOn').checked = P.rec !== false;
+  $('#srOn').checked = P.sr !== false;
+  $('#srNote').textContent = SR ? '' : '（這台裝置不支援語音辨識，開口練習會改成「跟著唸、自己按完成」）';
   $('#recNote').textContent = /claude\.ai|claudeusercontent|claude\.site/.test(location.hostname) ? '（claude.ai 版無法播放外部錄音，單字會用上面選的語音；用平板網址版才有真人錄音）' : '';
   $('#credits').innerHTML = `<thead><tr><th>單字</th><th>授權</th><th>檔案頁（含錄音者）</th></tr></thead><tbody>` + Object.entries(AUDIO).map(([w, a]) => `<tr><td>${esc(w)}</td><td>${esc(a[1])}</td><td><a href="${esc(a[2])}" target="_blank" rel="noopener">${esc(a[2].split('File:')[1])}</a></td></tr>`).join('') + '</tbody>';
 }
@@ -1339,6 +1538,7 @@ $('#unlock').addEventListener('change', e => { P.unlockAll = e.target.checked; s
 $('#vEn').addEventListener('change', e => { P.voiceEn = e.target.value; setT(); });
 $('#vZh').addEventListener('change', e => { P.voiceZh = e.target.value; setT(); });
 $('#recOn').addEventListener('change', e => { P.rec = e.target.checked; setT(); });
+$('#srOn').addEventListener('change', e => { P.sr = e.target.checked; setT(); });
 $('#tEn').addEventListener('click', () => say([['Hello! Today we will read a story about a little frog.', 'en']]));
 $('#tRec').addEventListener('click', () => say([['apple', 'en'], ['elephant', 'en']]));
 $('#tZh').addEventListener('click', () => say([['你好，今天我們一起來讀故事。', 'zh']]));
