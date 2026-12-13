@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>週末小學堂</title>
+<meta name="claude:search" content="給國小一年級和三年級孩子在平板上自己使用的週末國語與英語學習網頁。12 週課程，每週有生字卡、手指描寫筆順、兒歌與短文朗讀、聽音選擇、排句子、拼字等互動題，全部題目會用語音唸出來。答對可以集星星與貼紙，另有家長進度總覽頁。類似兒童版的多鄰國或學習 App。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8ec,#1d1b26);--card:light-dark(#fff,#2a2736);--ink:light-dark(#2b2320,#f6efe4);--mute:light-dark(#7a6e66,#b8ad9f);--line:light-dark(#eadfce,#3d394a);--zh:#e8553d;--zh2:light-dark(#fde3dc,#4a2a25);--en:#2a6fdb;--en2:light-dark(#dde8fb,#213252);--sun:#ffc93c;--ok:#1f9d63;--no:#d64545;--kai:"LXGW WenKai TC","BiauKai","DFKai-SB","Kaiti TC",serif;--abc:"Andika","Fredoka",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--kai);overflow-x:clip;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--en);outline-offset:2px}
+input{font:16px var(--kai)}
+h1,h2,h3{margin:0;line-height:1.1}
+.wrap{max-width:1000px;margin:0 auto;padding:0 18px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--sun);color:#2b2320;padding:22px 0 26px}
+.top .wrap{display:flex;align-items:center;gap:16px}
+.top h1{font-size:clamp(32px,6vw,50px);font-weight:700}
+.top p{margin:6px 0 0;font-size:18px}
+.top svg{flex:none;width:clamp(90px,18vw,150px);height:auto;margin-left:auto}
+.back{background:rgba(0,0,0,.08);border-radius:14px;padding:10px 16px;font-size:18px;min-height:48px}
+.kids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin:26px auto}
+.kid{background:var(--card);border-radius:28px;padding:24px;text-align:left;border:3px solid var(--line);display:grid;gap:8px;box-shadow:0 6px 0 var(--line)}
+.kid:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
+.kid .face{font-size:64px;line-height:1}
+.kid h2{font-size:34px}
+.kid .meta{color:var(--mute);font-size:18px}
+.kid .go{margin-top:6px;background:var(--zh);color:#fff;border-radius:18px;padding:12px;text-align:center;font-size:22px;font-weight:700}
+.kid.g3 .go{background:var(--en)}
+.foot{text-align:center;color:var(--mute);padding:10px 0 40px}
+.foot button{background:none;color:var(--mute);text-decoration:underline;font-size:15px;padding:10px}
+.note{font-size:14px;color:var(--mute)}
+</style>
+<section id="vHome">
+  <header class="top"><div class="wrap">
+    <div><h1>週末小學堂</h1><p>一週一次，國語＋英語，自己學也很好玩！</p></div>
+    <svg viewBox="0 0 160 120" aria-hidden="true"><circle cx="128" cy="26" r="18" fill="#fff6d1"/><path d="M14 96 L80 84 L146 96 L146 108 L80 100 L14 108Z" fill="#2b2320" opacity=".15"/><path d="M20 30 Q50 22 80 34 L80 98 Q50 86 20 94Z" fill="#fff" stroke="#2b2320" stroke-width="3"/><path d="M140 30 Q110 22 80 34 L80 98 Q110 86 140 94Z" fill="#fff" stroke="#2b2320" stroke-width="3"/><text x="50" y="74" text-anchor="middle" font-size="34" fill="#e8553d" font-family="LXGW WenKai TC,serif" font-weight="700">ㄅ</text><text x="110" y="74" text-anchor="middle" font-size="34" fill="#2a6fdb" font-family="Fredoka,sans-serif" font-weight="700">A</text></svg>
+  </div></header>
+  <div class="wrap">
+    <div class="kids" id="kids"></div>
+    <p class="note" id="ttsNote"></p>
+  </div>
+  <div class="foot"><button id="parentBtn">家長專區（按住 2 秒）</button></div>
+</section>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;border-bottom:2px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:12px}
+.bar h2{font-size:26px;flex:1}
+.stars{color:var(--sun);letter-spacing:2px;font-family:system-ui}
+.weeks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:22px auto 40px}
+.wk{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:14px 12px;text-align:center;display:grid;gap:4px;position:relative;box-shadow:0 5px 0 var(--line)}
+.wk .pic{font-size:46px;line-height:1.1}
+.wk b{font-size:20px}
+.wk small{font-size:15px;color:var(--mute)}
+.wk .s{font-size:14px;display:flex;justify-content:space-between;gap:4px;margin-top:4px}
+.wk.now{border-color:var(--zh);box-shadow:0 5px 0 var(--zh)}
+.wk.lock{opacity:.45}
+.wk.lock::after{content:"🔒";position:absolute;top:8px;right:10px;font-size:20px}
+.wk.done::after{content:"✅";position:absolute;top:8px;right:10px;font-size:20px}
+</style>
+<section id="vWeeks" class="hide">
+  <div class="bar"><div class="wrap"><button class="back" data-go="home">← 回首頁</button><h2 id="wkTitle"></h2><span class="stars" id="wkStars"></span></div></div>
+  <div class="wrap"><div class="weeks" id="weeks"></div></div>
+</section>
+
+<style>
+.wkhead{text-align:center;padding:26px 0 10px}
+.wkhead .pic{font-size:90px;line-height:1}
+.wkhead h2{font-size:clamp(30px,5vw,44px);margin-top:8px}
+.wkhead p{color:var(--mute);margin:6px 0 0;font-size:18px}
+.missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;margin:20px auto 40px}
+.mis{border-radius:28px;padding:26px;color:#fff;text-align:left;display:grid;gap:6px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.mis:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.mis.zh{background:var(--zh)}.mis.en{background:var(--en)}
+.mis .ic{font-size:44px;line-height:1;font-family:var(--abc);font-weight:700}
+.mis h3{font-size:32px}
+.mis span{font-size:18px;opacity:.95}
+.mis .st{font-size:24px;letter-spacing:2px;font-family:system-ui}
+</style>
+<section id="vWeek" class="hide">
+  <div class="bar"><div class="wrap"><button class="back" data-go="weeks">← 週次</button><h2 id="wTitle"></h2></div></div>
+  <div class="wrap">
+    <div class="wkhead"><div class="pic" id="wPic"></div><h2 id="wTheme"></h2><p id="wSub"></p></div>
+    <div class="missions" id="missions"></div>
+  </div>
+</section>
+
+<style>
+#vLesson{min-height:100%;display:flex;flex-direction:column}
+.lbar{display:flex;align-items:center;gap:12px;padding:12px 16px;max-width:1000px;width:100%;margin:0 auto}
+.x{width:48px;height:48px;border-radius:50%;background:var(--card);border:2px solid var(--line);font-size:22px;flex:none}
+.prog{flex:1;height:18px;background:var(--line);border-radius:9px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--sun);border-radius:9px;transition:width .3s}
+.spk{width:56px;height:48px;border-radius:16px;background:var(--card);border:2px solid var(--line);font-size:24px;flex:none}
+.stage{flex:1;max-width:1000px;width:100%;margin:0 auto;padding:8px 16px 16px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.instr{font-size:22px;text-align:center;max-width:720px}
+.lfoot{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.next{display:block;width:min(100%,520px);margin:0 auto;min-height:60px;border-radius:20px;background:var(--ok);color:#fff;font-size:24px;font-weight:700;box-shadow:0 5px 0 #157049}
+.next:disabled{background:var(--line);color:var(--mute);box-shadow:none}
+.pulse{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.04)}}
+.zh-l .next{}
+</style>
+<section id="vLesson" class="hide">
+  <div class="lbar"><button class="x" id="quit" aria-label="離開">✕</button><div class="prog"><i id="progI"></i></div><button class="spk" id="replay" aria-label="再聽一次">🔊</button></div>
+  <div class="stage" id="stage"></div>
+  <div class="lfoot"><button class="next" id="next" disabled>下一步 →</button></div>
+</section>
+
+<style>
+.card{background:var(--card);border:3px solid var(--line);border-radius:30px;width:min(100%,520px);padding:24px;text-align:center;display:grid;gap:6px;justify-items:center;box-shadow:0 6px 0 var(--line)}
+.card .pic{font-size:90px;line-height:1.1}
+.card .big{font-size:clamp(110px,26vw,170px);line-height:1;font-family:var(--kai);font-weight:700}
+.card .big.en{font-family:var(--abc);font-size:clamp(90px,22vw,140px)}
+.card .big.mid{font-size:clamp(52px,12vw,84px)}
+.card .sub{font-size:28px;color:var(--zh)}
+.card .sub.en{font-family:var(--abc);color:var(--en);font-size:34px}
+.card .note{font-size:22px;color:var(--ink)}
+.card .note.en{font-family:var(--abc)}
+.cnav{display:flex;align-items:center;gap:16px}
+.cnav button{width:70px;height:60px;border-radius:18px;background:var(--card);border:2px solid var(--line);font-size:28px}
+.dots{display:flex;gap:6px}.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--sun)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:14px;width:min(100%,640px)}
+.opts.long{grid-template-columns:1fr}
+.opt{background:var(--card);border:3px solid var(--line);border-radius:22px;min-height:96px;padding:12px;font-size:26px;box-shadow:0 5px 0 var(--line)}
+.opt.kai{font-size:64px;font-weight:700;font-family:var(--kai)}
+.opt.pic{font-size:64px}
+.opt.en{font-family:var(--abc);font-size:30px}
+.opt.abc{font-family:var(--abc);font-size:60px}
+.opts.long .opt{min-height:64px;font-size:22px;text-align:left;padding:14px 20px}
+.opt.yes{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card));box-shadow:0 5px 0 var(--ok)}
+.opt.no{border-color:var(--no);opacity:.5}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.prompt{display:grid;justify-items:center;gap:6px;text-align:center}
+.prompt .pic{font-size:90px;line-height:1.1}
+.prompt .big{font-size:110px;font-weight:700;line-height:1;font-family:var(--kai)}
+.prompt .txt{font-size:28px;max-width:680px}
+.prompt .txt.en{font-family:var(--abc)}
+.prompt .ear{font-size:70px;background:var(--card);border:3px solid var(--line);border-radius:50%;width:130px;height:130px}
+</style>
+
+<style>
+.wbox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;width:min(100%,640px)}
+@media(max-width:560px){.wbox{grid-template-columns:1fr;justify-items:center}}
+.grid{position:relative;width:min(80vw,300px);aspect-ratio:1;background:var(--card);border:3px solid var(--zh);border-radius:6px}
+.grid svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.grid .hw{position:absolute;inset:0}
+.winfo{display:grid;gap:10px;justify-items:start}
+@media(max-width:560px){.winfo{justify-items:center;text-align:center}}
+.winfo .zy{font-size:30px;color:var(--zh)}
+.winfo .wd{font-size:30px}
+.btn2{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 18px;min-height:52px;font-size:20px}
+.tbox{position:relative;width:min(86vw,340px);aspect-ratio:1;background:var(--card);border:3px solid var(--en);border-radius:18px;touch-action:none}
+.tbox canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:min(100%,720px)}
+.chip{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:10px 16px;min-height:60px;font-size:28px;box-shadow:0 4px 0 var(--line)}
+.chip.en{font-family:var(--abc)}
+.chip.used{visibility:hidden}
+.line{min-height:84px;width:min(100%,720px);border-bottom:4px dashed var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:8px}
+.line.ok{border-color:var(--ok)}
+.slots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.slot{width:62px;height:72px;border-radius:14px;border:3px solid var(--line);background:var(--card);font:700 40px var(--abc)}
+.reader{width:min(100%,720px);background:var(--card);border:3px solid var(--line);border-radius:24px;padding:18px 20px}
+.reader h3{font-size:28px;text-align:center;margin-bottom:10px}
+.reader .ln{display:block;width:100%;text-align:left;background:none;padding:8px 10px;border-radius:12px;font-size:26px;line-height:1.6}
+.reader.en .ln{font-family:var(--abc);font-size:26px}
+.reader .ln.on{background:color-mix(in srgb,var(--sun) 45%,transparent)}
+.reader.prose .ln{display:inline;padding:4px 2px;font-size:24px}
+</style>
+
+<style>
+.end{text-align:center;display:grid;gap:14px;justify-items:center;padding-top:20px}
+.end .stk{font-size:120px;line-height:1;animation:pop .6s}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.end h2{font-size:40px}
+.end .big3{font-size:64px;letter-spacing:6px;font-family:system-ui;color:var(--sun)}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+.confetti i{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall 2.4s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+
+<style>
+.ptab{width:100%;border-collapse:collapse;font-size:15px;font-family:system-ui,var(--kai)}
+.ptab th,.ptab td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.ptab th{background:var(--card);position:sticky;top:0}
+.pp h3{font-size:26px;margin:28px 0 10px}
+.pp p{max-width:70ch}
+.set{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:10px 0}
+.set label{display:grid;gap:4px;font-size:16px}
+.set input[type=text]{padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:48px}
+.tog{display:flex;gap:10px;align-items:center;font-size:17px}
+.tog input{width:24px;height:24px}
+.danger{background:var(--no);color:#fff;border-radius:14px;padding:10px 16px;min-height:48px}
+.scroll{overflow-x:auto}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:30;padding:20px}
+.modal div{background:var(--card);border-radius:22px;padding:24px;max-width:420px;display:grid;gap:14px;font-size:19px}
+</style>
+<section id="vParent" class="hide">
+  <div class="bar"><div class="wrap"><button class="back" data-go="home">← 回首頁</button><h2>家長專區</h2></div></div>
+  <div class="wrap pp">
+    <h3>設定</h3>
+    <div class="set">
+      <label>一年級孩子的名字<input type="text" id="n1" maxlength="8"></label>
+      <label>三年級孩子的名字<input type="text" id="n3" maxlength="8"></label>
+    </div>
+    <label class="tog"><input type="checkbox" id="unlock">解鎖全部 12 週（不用照順序）</label>
+    <p class="note" id="syncNote"></p>
+    <h3>學習進度</h3>
+    <div class="scroll"><table class="ptab" id="ptProg"></table></div>
+    <h3>12 週課程總表</h3>
+    <p>每週週末一次：每個孩子先做國語任務、再做英語任務，各約 20–30 分鐘。第 6 週、第 12 週是複習週，題目從前面幾週隨機抽出。</p>
+    <div class="scroll"><table class="ptab" id="ptPlan"></table></div>
+    <h3>清除紀錄</h3>
+    <div class="row" style="justify-content:flex-start"><button class="danger" data-reset="g1">清除一年級紀錄</button><button class="danger" data-reset="g3">清除三年級紀錄</button></div>
+    <p class="note">筆順動畫使用開放筆順資料，少數字的筆順可能與台灣教育部標準略有不同，以學校教的為準。</p>
+    <div style="height:40px"></div>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.3/dist/hanzi-writer.min.js"></script>
+<script>const THEMES = [
+  {w:1, zh:'我和家人', en:'Family', pic:'👨‍👩‍👧‍👦'},
+  {w:2, zh:'動物朋友', en:'Animals', pic:'🐼'},
+  {w:3, zh:'好吃的食物', en:'Food', pic:'🍱'},
+  {w:4, zh:'快樂過新年', en:'New Year', pic:'🧧'},
+  {w:5, zh:'繽紛的顏色', en:'Colors', pic:'🎨'},
+  {w:6, zh:'複習站（一）', en:'Review 1', pic:'⭐', review:[1,2,3,4,5]},
+  {w:7, zh:'我的身體', en:'My Body', pic:'🤸'},
+  {w:8, zh:'天氣變變變', en:'Weather', pic:'🌦️'},
+  {w:9, zh:'快樂上學去', en:'School', pic:'🏫'},
+  {w:10, zh:'交通工具', en:'Transport', pic:'🚆'},
+  {w:11, zh:'數字與買東西', en:'Shopping', pic:'🛒'},
+  {w:12, zh:'總複習與畢業', en:'Final Review', pic:'🏆', review:[1,2,3,4,5,7,8,9,10,11]}
+];
+
+/* ---------- 一年級 國語 ---------- */
+const G1ZH = {
+ 1:{chars:[['爸','ㄅㄚˋ','爸爸','👨'],['媽','ㄇㄚ','媽媽','👩'],['哥','ㄍㄜ','哥哥','👦'],['姐','ㄐㄧㄝˇ','姐姐','👧'],['我','ㄨㄛˇ','我們','🙋'],['家','ㄐㄧㄚ','家人','🏠']],
+   song:{title:'我的家', lines:['我的家，真快樂，','爸爸媽媽笑呵呵。','哥哥姐姐陪我玩，','我愛我的家。']},
+   orders:[['我','愛','媽媽','。'],['哥哥','陪','我','玩','。']]},
+ 2:{chars:[['牛','ㄋㄧㄡˊ','小牛','🐄'],['羊','ㄧㄤˊ','小羊','🐑'],['馬','ㄇㄚˇ','小馬','🐴'],['鳥','ㄋㄧㄠˇ','小鳥','🐦'],['魚','ㄩˊ','金魚','🐟'],['狗','ㄍㄡˇ','小狗','🐶']],
+   song:{title:'動物歌', lines:['小牛吃青草，','小馬跑得快，','小狗汪汪叫，','小羊咩咩咩，','小鳥天上飛，','金魚水中游。']},
+   orders:[['小鳥','會','飛','。'],['小狗','汪汪','叫','。']]},
+ 3:{chars:[['米','ㄇㄧˇ','白米','🌾'],['飯','ㄈㄢˋ','米飯','🍚'],['吃','ㄔ','好吃','😋'],['水','ㄕㄨㄟˇ','喝水','💧'],['果','ㄍㄨㄛˇ','水果','🍎'],['菜','ㄘㄞˋ','青菜','🥬']],
+   song:{title:'吃飯歌', lines:['早上吃米飯，','中午吃青菜，','水果甜又香，','記得多喝水。']},
+   orders:[['我','喜歡','吃','水果','。'],['我們','一起','吃飯','。']]},
+ 4:{chars:[['年','ㄋㄧㄢˊ','過年','🏮'],['紅','ㄏㄨㄥˊ','紅色','🟥'],['包','ㄅㄠ','紅包','🧧'],['新','ㄒㄧㄣ','新衣','👕'],['快','ㄎㄨㄞˋ','快跑','🏃'],['樂','ㄌㄜˋ','快樂','😄']],
+   song:{title:'過新年', lines:['過新年，真熱鬧，','穿新衣，戴新帽，','拿紅包，放鞭炮，','大家新年快樂！']},
+   orders:[['祝','你','新年','快樂','！'],['我','拿到','紅包','了','。']]},
+ 5:{chars:[['白','ㄅㄞˊ','白雲','☁️'],['黃','ㄏㄨㄤˊ','黃色','🟡'],['綠','ㄌㄩˋ','綠色','🟢'],['藍','ㄌㄢˊ','藍色','🔵'],['色','ㄙㄜˋ','顏色','🎨'],['花','ㄏㄨㄚ','花朵','🌸']],
+   song:{title:'顏色歌', lines:['天空藍，白雲白，','小草綠，花兒紅，','香蕉黃黃彎彎的，','我用顏色畫一畫。']},
+   orders:[['天空','是','藍色','的','。'],['香蕉','是','黃色','的','。']]},
+ 7:{chars:[['手','ㄕㄡˇ','小手','✋'],['口','ㄎㄡˇ','張口','👄'],['耳','ㄦˇ','耳朵','👂'],['頭','ㄊㄡˊ','頭髮','💇'],['腳','ㄐㄧㄠˇ','小腳','🦶'],['眼','ㄧㄢˇ','眼睛','👀']],
+   song:{title:'身體動一動', lines:['眼睛看一看，','耳朵聽一聽，','小手拍一拍，','小腳跳一跳，','點點頭，張張口，','大家一起來做操。']},
+   orders:[['我','用','眼睛','看','。'],['我','用','耳朵','聽','。']]},
+ 8:{chars:[['天','ㄊㄧㄢ','天空','🌤️'],['雨','ㄩˇ','下雨','🌧️'],['風','ㄈㄥ','大風','🌬️'],['雲','ㄩㄣˊ','雲朵','☁️'],['日','ㄖˋ','日出','🌅'],['下','ㄒㄧㄚˋ','上下','↕️']],
+   song:{title:'天氣歌', lines:['日出天空亮，','雲朵慢慢飄，','風兒吹呀吹，','下雨滴答答。']},
+   orders:[['今天','下雨','了','。'],['今天','風','很大','。']]},
+ 9:{chars:[['學','ㄒㄩㄝˊ','學生','🧒'],['校','ㄒㄧㄠˋ','學校','🏫'],['書','ㄕㄨ','看書','📖'],['老','ㄌㄠˇ','老人','👴'],['師','ㄕ','老師','🧑‍🏫'],['友','ㄧㄡˇ','朋友','🧑‍🤝‍🧑']],
+   song:{title:'上學去', lines:['背書包，上學校，','見到老師說早安，','和好朋友一起玩，','下課了，笑哈哈。']},
+   orders:[['我','和','朋友','一起','玩','。'],['我','喜歡','看書','。']]},
+ 10:{chars:[['車','ㄔㄜ','汽車','🚗'],['走','ㄗㄡˇ','走路','🚶'],['路','ㄌㄨˋ','馬路','🛣️'],['船','ㄔㄨㄢˊ','大船','🚢'],['飛','ㄈㄟ','飛機','✈️'],['坐','ㄗㄨㄛˋ','坐下','🪑']],
+   song:{title:'出門去', lines:['汽車在路上跑，','大船在水上走，','飛機在天上飛，','我坐火車去看海。']},
+   orders:[['我','坐','飛機','去','玩','。'],['我們','走路','去','學校','。']]},
+ 11:{chars:[['百','ㄅㄞˇ','一百','💯'],['元','ㄩㄢˊ','十元','🪙'],['買','ㄇㄞˇ','買菜','🛒'],['東','ㄉㄨㄥ','東西','📦'],['西','ㄒㄧ','西瓜','🍉'],['多','ㄉㄨㄛ','多少','❓']],
+   song:{title:'小商店', lines:['小小商店東西多，','糖果一個十元，','蘋果一個二十元，','一百元可以買幾個？']},
+   orders:[['這個','多少','錢','？'],['我','要','買','東西','。']]}
+};
+
+/* ---------- 三年級 國語 ---------- */
+/* chars: [字, 注音, 部首, 語詞] */
+const G3ZH = {
+ 1:{chars:[['庭','ㄊㄧㄥˊ','广','庭院'],['溫','ㄨㄣ','水','溫柔'],['暖','ㄋㄨㄢˇ','日','溫暖'],['照','ㄓㄠˋ','火','照顧'],['顧','ㄍㄨˋ','頁','照顧'],['陪','ㄆㄟˊ','阜','陪伴']],
+   title:'阿嬤的家',
+   text:'放假的時候，爸爸開車帶我們回阿嬤家。阿嬤家的庭院很大，種滿了花。阿嬤總是溫柔的照顧我們，還煮了一桌好菜。晚上，表哥陪我在庭院看星星，阿嬤在旁邊說故事。屋裡燈光溫暖，大家有說有笑，真是和樂融融。我覺得，有家人陪伴，就是最幸福的事。',
+   qs:[['阿嬤家的庭院裡種滿了什麼？',['花','樹','水果']],['晚上誰陪「我」看星星？',['表哥','爸爸','阿嬤']],['作者覺得最幸福的事是什麼？',['有家人陪伴','吃一桌好菜','晚上看星星']]],
+   idiom:['和樂融融','形容一家人相處和睦、快樂。','哪一個情況可以用「和樂融融」？',['全家人一起吃年夜飯，有說有笑','弟弟一個人在房間哭','兩隻狗搶骨頭吵架']],
+   pat:['因為……，所以……','因為下雨，所以我們在家看書。','因為天氣很冷，＿＿媽媽叫我穿外套。',['所以','但是','而且'],['因為','我生病了','，所以','沒有去上學','。']]},
+ 2:{chars:[['猴','ㄏㄡˊ','犬','猴子'],['熊','ㄒㄩㄥˊ','火','黑熊'],['蝴','ㄏㄨˊ','虫','蝴蝶'],['蝶','ㄉㄧㄝˊ','虫','蝴蝶'],['群','ㄑㄩㄣˊ','羊','一群'],['森','ㄙㄣ','木','森林']],
+   title:'森林音樂會',
+   text:'春天到了，森林裡好熱鬧。一群小鳥站在樹上唱歌，猴子一邊敲鼓，一邊跳來跳去。蝴蝶穿著美麗的衣服，在花叢中跳舞。黑熊剛睡醒，揉揉眼睛走出山洞，也跟著拍手。微風吹過，四處鳥語花香，大家都說：「這是最棒的音樂會！」',
+   qs:[['猴子在做什麼？',['一邊敲鼓，一邊跳','站在樹上唱歌','在山洞裡睡覺']],['黑熊為什麼揉眼睛？',['剛睡醒','眼睛痛','在哭']],['這個故事發生在什麼季節？',['春天','夏天','冬天']]],
+   idiom:['鳥語花香','鳥在叫、花很香，形容春天景色美好。','哪一句用得對？',['公園裡鳥語花香，讓人心情很好。','晚餐的湯鳥語花香。','下大雨了，到處鳥語花香。']],
+   pat:['一邊……，一邊……','妹妹一邊唱歌，一邊跳舞。','弟弟一邊吃飯，＿＿看電視。',['一邊','所以','因為'],['我','一邊','吃早餐','，一邊','聽音樂','。']]},
+ 3:{chars:[['餐','ㄘㄢ','食','早餐'],['蛋','ㄉㄢˋ','虫','雞蛋'],['湯','ㄊㄤ','水','熱湯'],['甜','ㄊㄧㄢˊ','甘','甜甜'],['鹹','ㄒㄧㄢˊ','鹵','太鹹'],['營','ㄧㄥˊ','火','營養']],
+   title:'營養早餐',
+   text:'早上，媽媽準備了豐富的早餐：有雞蛋、牛奶、青菜，還有一碗熱湯。我喜歡甜甜的麵包，不喜歡太鹹的東西。媽媽說：「早餐不但要吃飽，而且要吃得營養，這樣上課才有精神。」我把早餐吃得乾乾淨淨，吃得津津有味。',
+   qs:[['早餐裡「沒有」哪一樣？',['漢堡','雞蛋','熱湯']],['「我」喜歡什麼味道的麵包？',['甜的','鹹的','辣的']],['媽媽說早餐要怎麼吃？',['吃飽又要營養','吃得越快越好','只喝牛奶就好']]],
+   idiom:['津津有味','吃得很有味道；也形容做一件事很有興趣。','「弟弟看故事書看得＿＿＿＿。」',['津津有味','鳥語花香','和樂融融']],
+   pat:['不但……，而且……','這顆蘋果不但很大，而且很甜。','這隻小狗不但可愛，＿＿很聽話。',['而且','但是','所以'],['哥哥','不但','會畫畫','，而且','會唱歌','。']]},
+ 4:{chars:[['節','ㄐㄧㄝˊ','竹','春節'],['貼','ㄊㄧㄝ','貝','貼上'],['聯','ㄌㄧㄢˊ','耳','春聯'],['團','ㄊㄨㄢˊ','囗','團圓'],['圓','ㄩㄢˊ','囗','圓形'],['炮','ㄆㄠˋ','火','鞭炮']],
+   title:'過春節',
+   text:'春節是一年中最熱鬧的節日。過年前，我們先把家裡打掃乾淨，再一起貼春聯。除夕晚上，全家人回到阿公家吃團圓飯，桌上有魚、有雞，還有長年菜。吃完飯，長輩發紅包給我們。到了半夜，外面響起鞭炮聲，街上張燈結綵，大家互相說：「新年快樂！」',
+   qs:[['過年前要先做什麼？',['把家裡打掃乾淨','放鞭炮','發紅包']],['除夕晚上全家人一起吃什麼？',['團圓飯','早餐','便當']],['誰發紅包給「我們」？',['長輩','老師','同學']]],
+   idiom:['張燈結綵','掛上燈籠、綁上彩帶，形容節日熱鬧又喜氣。','哪個地方最可能「張燈結綵」？',['過年時的廟口','安靜的圖書館','正在考試的教室']],
+   pat:['先……，再……','我們先洗手，再吃飯。','我先刷牙，＿＿睡覺。',['再','但是','因為'],['我','先','寫功課','，再','去玩','。']]},
+ 5:{chars:[['彩','ㄘㄞˇ','彡','彩色'],['虹','ㄏㄨㄥˊ','虫','彩虹'],['橘','ㄐㄩˊ','木','橘子'],['紫','ㄗˇ','糸','紫色'],['灰','ㄏㄨㄟ','火','灰色'],['畫','ㄏㄨㄚˋ','田','畫筆']],
+   title:'雨後的彩虹',
+   text:'下過雨的午後，天空出現一道彩虹，五顏六色的，好漂亮。我拿出畫筆，想把它畫下來。我先畫紅色，再畫像橘子一樣的橘色，最後畫上紫色。天上的雲，有的白白的，有的灰灰的。妹妹在旁邊說：「哥哥的畫和真的彩虹一樣美！」',
+   qs:[['彩虹什麼時候出現？',['下過雨的午後','早上出門時','晚上睡覺前']],['「我」最後畫上什麼顏色？',['紫色','紅色','橘色']],['誰稱讚「我」的畫？',['妹妹','媽媽','老師']]],
+   idiom:['五顏六色','形容顏色很多、很豐富。','「花園裡的花開得＿＿＿＿，真好看。」',['五顏六色','津津有味','張燈結綵']],
+   pat:['有的……，有的……','雲有的白白的，有的灰灰的。','操場上的同學，有的在跑步，＿＿在跳繩。',['有的','一邊','所以'],['公園裡的人','有的','在散步','，有的','在聊天','。']]},
+ 7:{chars:[['臉','ㄌㄧㄢˇ','肉','洗臉'],['鼻','ㄅㄧˊ','鼻','鼻子'],['嘴','ㄗㄨㄟˇ','口','嘴巴'],['指','ㄓˇ','手','手指'],['健','ㄐㄧㄢˋ','人','健康'],['康','ㄎㄤ','广','健康']],
+   title:'健康的身體',
+   text:'每天早上起床，我先洗臉、刷牙，再用鼻子深深吸一口新鮮空氣。吃飯前，我會把每根手指都洗乾淨。媽媽說：「如果想要身體健康，就要多運動、早點睡。」所以我每天放學都去操場跑步。現在我很少生病，照鏡子時，看到自己眉開眼笑，嘴巴都合不攏了。',
+   qs:[['吃飯前，「我」會做什麼？',['把手指洗乾淨','洗臉','去跑步']],['媽媽說怎樣身體才會健康？',['多運動、早點睡','多吃糖果','多看電視']],['「我」放學後去哪裡？',['操場跑步','商店買東西','圖書館看書']]],
+   idiom:['眉開眼笑','眉毛舒展、眼睛帶笑，形容非常高興。','誰最可能「眉開眼笑」？',['收到生日禮物的小明','跌倒受傷的小華','弄丟錢包的阿姨']],
+   pat:['如果……，就……','如果想要身體健康，就要多運動。','如果明天下雨，我們＿＿不去爬山。',['就','但是','而且'],['如果','你','早點睡','，就','不會遲到','。']]},
+ 8:{chars:[['晴','ㄑㄧㄥˊ','日','晴天'],['陰','ㄧㄣ','阜','陰天'],['颱','ㄊㄞˊ','風','颱風'],['冷','ㄌㄥˇ','冫','寒冷'],['熱','ㄖㄜˋ','火','炎熱'],['霧','ㄨˋ','雨','大霧']],
+   title:'天氣變變變',
+   text:'這個星期的天氣真奇怪。星期一是晴天，太陽很大，天氣炎熱。星期三變成陰天，早上起了大霧，連對面的房子都看不清楚，晚上又變得好冷。星期五颱風來了，風雨很大，學校停課一天。雖然天氣變來變去，但是到了星期天，又是風和日麗的好天氣，我們全家去公園野餐。',
+   qs:[['星期幾起了大霧？',['星期三','星期一','星期五']],['學校為什麼停課？',['颱風來了','天氣太熱','老師生病']],['星期天全家去做什麼？',['去公園野餐','去看電影','去游泳']]],
+   idiom:['風和日麗','風很溫和、陽光很美好，形容天氣晴朗舒服。','什麼時候最適合說「風和日麗」？',['陽光溫暖、微風輕吹的春天','颱風來的晚上','下大雪的冬天']],
+   pat:['雖然……，但是……','雖然天氣變來變去，但是星期天是好天氣。','雖然外面很冷，＿＿我還是去上學。',['但是','所以','而且'],['雖然','題目很難','，但是','我寫完了','。']]},
+ 9:{chars:[['課','ㄎㄜˋ','言','上課'],['習','ㄒㄧˊ','羽','學習'],['題','ㄊㄧˊ','頁','問題'],['答','ㄉㄚˊ','竹','回答'],['操','ㄘㄠ','手','操場'],['場','ㄔㄤˇ','土','操場']],
+   title:'上課要專心',
+   text:'上課鐘響了，同學們回到教室。這一堂是數學課，老師在黑板上出了一道問題。小明全神貫注的看著黑板，然後舉手回答，答對了！老師說：「只要上課專心聽，就能學會新東西。」下課後，大家到操場玩遊戲，學習和玩耍都很快樂。',
+   qs:[['這一堂是什麼課？',['數學課','國語課','體育課']],['誰舉手回答問題？',['小明','老師','小美']],['老師說，只要怎麼樣就能學會新東西？',['上課專心聽','下課去玩','早點回家']]],
+   idiom:['全神貫注','把全部的精神都放在一件事上，非常專心。','「哥哥＿＿＿＿的拼模型，連媽媽叫他都沒聽見。」',['全神貫注','五顏六色','風和日麗']],
+   pat:['只要……，就……','只要上課專心聽，就能學會新東西。','只要每天練習，＿＿會越來越進步。',['就','但是','所以'],['只要','你','努力','，就','會進步','。']]},
+ 10:{chars:[['捷','ㄐㄧㄝˊ','手','捷運'],['運','ㄩㄣˋ','辵','捷運'],['站','ㄓㄢˋ','立','車站'],['騎','ㄑㄧˊ','馬','騎車'],['速','ㄙㄨˋ','辵','速度'],['鐵','ㄊㄧㄝˇ','金','高鐵']],
+   title:'去高雄看外婆',
+   text:'放假時，我們要去高雄看外婆。我們不是開車去，而是坐高鐵去。早上，我們先騎腳踏車到捷運站，再坐捷運到台北車站。高鐵的速度好快，窗外的風景一下子就不見了。到了高雄，街上車水馬龍，外婆早就在車站門口等我們了。',
+   qs:[['「我們」怎麼去高雄？',['坐高鐵','開車','坐飛機']],['早上先騎什麼到捷運站？',['腳踏車','機車','馬']],['誰在車站門口等「我們」？',['外婆','爸爸','老師']]],
+   idiom:['車水馬龍','車子像流水，馬像游龍，形容街上車子很多、很熱鬧。','「下班時間，大馬路上＿＿＿＿。」',['車水馬龍','鳥語花香','眉開眼笑']],
+   pat:['不是……，而是……','我們不是開車去，而是坐高鐵去。','他不是我的哥哥，＿＿我的表哥。',['而是','所以','而且'],['我','不是','走路去','，而是','騎車去','。']]},
+ 11:{chars:[['錢','ㄑㄧㄢˊ','金','零錢'],['價','ㄐㄧㄚˋ','人','價錢'],['賣','ㄇㄞˋ','貝','賣東西'],['店','ㄉㄧㄢˋ','广','商店'],['商','ㄕㄤ','口','商店'],['算','ㄙㄨㄢˋ','竹','計算']],
+   title:'跳蚤市場',
+   text:'學校舉辦跳蚤市場，我把不用的玩具拿去賣。每一樣東西的價錢，都要自己先算好。我的小汽車賣二十元，故事書一本賣三十元。有位同學買了兩本故事書，給我一百元，我要找他四十元。除了賣東西，我還用賺到的錢，到別人的商店買了一支漂亮的鉛筆。大家都說，這裡的東西物美價廉。',
+   qs:[['故事書一本賣多少錢？',['三十元','二十元','四十元']],['同學買兩本書、給一百元，要找他多少錢？',['四十元','六十元','七十元']],['「我」用賺到的錢買了什麼？',['一支鉛筆','一輛小汽車','一本故事書']]],
+   idiom:['物美價廉','東西品質好，價錢又便宜。','「這家店的文具＿＿＿＿，大家都愛來買。」',['物美價廉','車水馬龍','全神貫注']],
+   pat:['除了……，還……','除了賣東西，我還買了一支鉛筆。','除了蘋果，我＿＿喜歡吃香蕉。',['還','但是','所以'],['除了','國語','，我','還','喜歡英語','。']]}
+};
+
+/* ---------- 一年級 英語 ---------- */
+const G1EN = {
+ 1:{letters:[['A','apple','🍎'],['B','bear','🐻'],['C','cat','🐱']],
+   words:[['mom','👩'],['dad','👨'],['brother','👦'],['sister','👧']],
+   sents:[['This is my mom.','👩'],['This is my dad.','👨'],['This is my sister.','👧']]},
+ 2:{letters:[['D','dog','🐶'],['E','egg','🥚'],['F','fish','🐟']],
+   words:[['cat','🐱'],['dog','🐶'],['bird','🐦'],['fish','🐟']],
+   sents:[['I see a bird.','🐦'],['I see a cat.','🐱'],['I see a fish.','🐟']]},
+ 3:{letters:[['G','goat','🐐'],['H','hat','🎩'],['I','insect','🐞']],
+   words:[['apple','🍎'],['egg','🥚'],['milk','🥛'],['rice','🍚']],
+   sents:[['I like milk.','🥛'],['I like rice.','🍚'],['I like eggs.','🥚']]},
+ 4:{letters:[['J','juice','🧃'],['K','kite','🪁'],['L','lion','🦁']],
+   words:[['red','🟥'],['gift','🎁'],['lantern','🏮'],['dumplings','🥟']],
+   sents:[['Happy New Year!','🧧'],['I like dumplings.','🥟'],['I see a lantern.','🏮']]},
+ 5:{letters:[['M','monkey','🐒'],['N','nose','👃'],['O','octopus','🐙']],
+   words:[['red','🔴'],['blue','🔵'],['yellow','🟡'],['green','🟢']],
+   sents:[['It is blue.','🔵'],['It is yellow.','🟡'],['It is green.','🟢']]},
+ 7:{letters:[['P','pig','🐷'],['Q','queen','👸'],['R','rabbit','🐰']],
+   words:[['eyes','👀'],['ears','👂'],['nose','👃'],['mouth','👄']],
+   sents:[['Touch your nose.','👃'],['Touch your ears.','👂'],['Touch your mouth.','👄']]},
+ 8:{letters:[['S','sun','☀️'],['T','tiger','🐯'],['U','umbrella','☂️']],
+   words:[['sunny','☀️'],['rainy','🌧️'],['windy','🌬️'],['cloudy','☁️']],
+   sents:[['It is sunny.','☀️'],['It is rainy.','🌧️'],['It is windy.','🌬️']]},
+ 9:{letters:[['V','van','🚐'],['W','watch','⌚'],['X','box','📦']],
+   words:[['book','📖'],['pencil','✏️'],['bag','🎒'],['teacher','🧑‍🏫']],
+   sents:[['I have a book.','📖'],['I have a pencil.','✏️'],['I have a bag.','🎒']]},
+ 10:{letters:[['Y','yo-yo','🪀'],['Z','zebra','🦓']],
+   words:[['car','🚗'],['bus','🚌'],['bike','🚲'],['train','🚆']],
+   sents:[['I go by bus.','🚌'],['I go by car.','🚗'],['I go by train.','🚆']]},
+ 11:{letters:[['A','ant','🐜'],['M','moon','🌙'],['Z','zoo','🦒']], abcReview:true,
+   words:[['one','1️⃣'],['two','2️⃣'],['three','3️⃣'],['four','4️⃣'],['five','5️⃣']],
+   sents:[['I have three apples.','🍎🍎🍎'],['I have two apples.','🍎🍎'],['I have five apples.','🍎🍎🍎🍎🍎']]}
+};
+
+/* ---------- 三年級 英語 ---------- */
+const G3EN = {
+ 1:{ph:['short a','a',[['cat','🐱'],['hat','🎩'],['bag','👜'],['map','🗺️'],['fan','🪭']]],
+   words:[['father','👨'],['mother','👩'],['brother','👦'],['sister','👧'],['grandpa','👴'],['grandma','👵']],
+   pats:[['Who is he?','He is my brother.','👦'],['Who is she?','She is my grandma.','👵']],
+   orders:[['He','is','my','brother.'],['Who','is','she?']],
+   read:{title:'My Family',text:['Hi, I am Amy.','This is my family.','My father is tall.','My mother is kind.','I have a brother.','His name is Ben.','We are happy.'],
+     qs:[["What is the brother's name?",['Ben','Amy','Tom']],["Is Amy's mother kind?",['Yes, she is.','No, she is not.']]]}},
+ 2:{ph:['short e','e',[['bed','🛏️'],['pen','🖊️'],['hen','🐔'],['ten','🔟'],['net','🥅']]],
+   words:[['tiger','🐯'],['lion','🦁'],['monkey','🐒'],['rabbit','🐰'],['elephant','🐘'],['bear','🐻']],
+   pats:[['What is it?',"It's a tiger.",'🐯'],['Can it fly?',"No, it can't.",'🐘']],
+   orders:[['What','is','it?'],["It's",'a','monkey.']],
+   read:{title:'At the Zoo',text:['Look! It is a zoo.','I see a big elephant.','It is gray.','I see a monkey.','It can climb.','I like the monkey.'],
+     qs:[['What color is the elephant?',['gray','red','pink']],['What can the monkey do?',['climb','fly','swim']]]}},
+ 3:{ph:['short i','i',[['pig','🐷'],['six','6️⃣'],['fish','🐟'],['lips','👄'],['kid','🧒']]],
+   words:[['bread','🍞'],['noodles','🍜'],['juice','🧃'],['milk','🥛'],['egg','🥚'],['hamburger','🍔']],
+   pats:[['What do you want?','I want some juice.','🧃'],['Do you like noodles?','Yes, I do.','🍜']],
+   orders:[['I','want','some','juice.'],['Do','you','like','noodles?']],
+   read:{title:'Lunch Time',text:['It is lunch time.','Tom is hungry.','He wants a hamburger and some juice.','His sister likes noodles.','She does not like hamburgers.'],
+     qs:[['What does Tom want?',['a hamburger and some juice','noodles','bread and milk']],['Does his sister like hamburgers?',["No, she doesn't.",'Yes, she does.']]]}},
+ 4:{ph:['short o','o',[['dog','🐶'],['box','📦'],['fox','🦊'],['hot','🔥'],['pot','🍲']]],
+   words:[['lantern','🏮'],['dumplings','🥟'],['fireworks','🎆'],['red envelope','🧧'],['family','👨‍👩‍👧']],
+   pats:[['Happy Chinese New Year!','Happy New Year to you, too!','🧧'],['What do you eat?','I eat dumplings.','🥟']],
+   orders:[['I','eat','dumplings.'],['Happy','New','Year!']],
+   read:{title:'Chinese New Year',text:['Chinese New Year is coming.','We clean the house.','We eat dumplings with Grandma.','I get a red envelope.','At night, we watch fireworks.'],
+     qs:[['Who do they eat dumplings with?',['Grandma','the teacher','friends']],['What do they watch at night?',['fireworks','TV','stars']]]}},
+ 5:{ph:['short u','u',[['bus','🚌'],['sun','☀️'],['cup','🥤'],['bug','🐛'],['run','🏃']]],
+   words:[['purple','🟣'],['orange','🟠'],['pink','🩷'],['brown','🟤'],['black','⚫'],['white','⚪']],
+   pats:[['What color is it?',"It's purple.",'🟣'],["What's your favorite color?",'I like pink.','🩷']],
+   orders:[['What','color','is','it?'],['I','like','pink.']],
+   read:{title:'My Picture',text:['I have a box of crayons.','I draw a big sun.','It is orange.','I draw a bug.','It is black and brown.','My favorite color is purple.'],
+     qs:[['What color is the sun?',['orange','purple','pink']],['What is the favorite color?',['purple','black','brown']]]}},
+ 7:{ph:['sh / ch','sh',[['ship','🚢'],['shoe','👟'],['fish','🐟'],['chair','🪑'],['chick','🐤'],['lunch','🍱']]],
+   words:[['head','🙆'],['arm','💪'],['leg','🦵'],['hand','✋'],['foot','🦶']],
+   pats:[['Touch your head.','OK!','🙆'],['How many hands do you have?','I have two hands.','🙌']],
+   orders:[['Touch','your','head.'],['I','have','two','hands.']],
+   read:{title:"Let's Play!",text:["Let's play a game!",'Touch your head.','Clap your hands.','Stamp your feet.','Shake your legs.','Good job!'],
+     qs:[['What do you clap?',['hands','feet','head']],['What do you touch?',['head','legs','feet']]]}},
+ 8:{ph:['a_e (magic e)','a_e',[['cake','🎂'],['game','🎮'],['lake','🏞️'],['name','📛'],['snake','🐍']]],
+   words:[['sunny','☀️'],['rainy','🌧️'],['cloudy','☁️'],['windy','🌬️'],['hot','🥵'],['cold','🥶']],
+   pats:[["How's the weather?","It's rainy.",'🌧️'],['Is it cold?','Yes, it is.','🥶']],
+   orders:[["How's",'the','weather?'],["It's",'sunny','today.']],
+   read:{title:'A Rainy Day',text:['Today is rainy and cold.',"I can't play outside.",'I play a game with my brother.','Tomorrow will be sunny.','We will go to the lake.'],
+     qs:[['How is the weather today?',['rainy and cold','sunny and hot','windy']],['Where will they go tomorrow?',['the lake','school','the zoo']]]}},
+ 9:{ph:['i_e (magic e)','i_e',[['bike','🚲'],['kite','🪁'],['five','5️⃣'],['nine','9️⃣'],['rice','🍚']]],
+   words:[['pencil','✏️'],['ruler','📏'],['book','📖'],['bag','🎒'],['scissors','✂️'],['crayon','🖍️']],
+   pats:[["What's this?","It's a ruler.",'📏'],['Is this your pencil?','Yes, it is.','✏️']],
+   orders:[['Is','this','your','pencil?'],["It's",'a','ruler.']],
+   read:{title:'My Classroom',text:['This is my classroom.','I sit at my desk.','I have a red bag.','In my bag, I have a book, two pencils, and a ruler.','My teacher is nice.'],
+     qs:[['What color is the bag?',['red','blue','green']],['How many pencils are in the bag?',['two','one','five']]]}},
+ 10:{ph:['o_e (magic e)','o_e',[['home','🏠'],['nose','👃'],['rose','🌹'],['bone','🦴'],['rope','🪢']]],
+   words:[['car','🚗'],['bus','🚌'],['taxi','🚕'],['bike','🚲'],['train','🚆'],['MRT','🚇']],
+   pats:[['How do you go to school?','I go by bus.','🚌'],['How do you go to the park?','I walk.','🚶']],
+   orders:[['I','go','to','school','by','bus.'],['How','do','you','go','to','school?']],
+   read:{title:'Going to School',text:['I live near the MRT station.','I go to school by MRT.','My dad goes to work by car.','My mom rides a bike.','How do you go to school?'],
+     qs:[['How does the dad go to work?',['by car','by bike','by MRT']],['Who rides a bike?',['Mom','Dad','the kid']]]}},
+ 11:{ph:['ee','ee',[['bee','🐝'],['tree','🌳'],['three','3️⃣'],['green','🟢'],['sheep','🐑']]],
+   words:[['eleven','11'],['twelve','12'],['fifteen','15'],['twenty','20'],['ball','⚽'],['teddy bear','🧸']],
+   pats:[['How much is it?',"It's fifteen dollars.",'⚽'],['What do you want?','I want this teddy bear.','🧸']],
+   orders:[['How','much','is','it?'],["It's",'twenty','dollars.']],
+   read:{title:'At the Toy Store',text:['I am at the toy store.','The ball is fifteen dollars.','The teddy bear is twenty dollars.','I have twenty dollars.','I buy the teddy bear.'],
+     qs:[['How much is the ball?',['fifteen dollars','twenty dollars','twelve dollars']],['What does the kid buy?',['the teddy bear','the ball','a car']]]}}
+};
+</script>
+<script>const HZ={};</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sample = (a, n) => shuffle(a).slice(0, n);
+const others = (a, x, n) => sample(a.filter(y => y !== x), n);
+const PRAISE = ['答對了！', '好棒！', '太厲害了！', '沒錯！', '你好聰明！'];
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const KIDS = {g1: {grade: '一年級', face: '🐣'}, g3: {grade: '三年級', face: '🦊'}};
+
+/* ---------- storage ---------- */
+const KEY = 'weekendSchool.v1';
+const blank = () => ({kids: {g1: {name: '', w: {}}, g3: {name: '', w: {}}}, unlockAll: false, t: 0});
+let P = blank();
+try { const raw = localStorage.getItem(KEY); if (raw) P = Object.assign(blank(), JSON.parse(raw)); } catch (e) {}
+const saveLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
+let db = null, uid = null, synced = false, pushT = null;
+const save = () => { saveLocal(); if (synced) { clearTimeout(pushT); pushT = setTimeout(push, 800); } };
+const push = () => { if (!db || !uid) return; try { db.doc('data/users/' + uid + '/progress').set(JSON.parse(JSON.stringify(P))).catch(() => {}); } catch (e) {} };
+function merge(r) {
+  if (!r || !r.kids) return;
+  for (const k of ['g1', 'g3']) {
+    const rk = r.kids[k]; if (!rk) continue;
+    const lk = P.kids[k];
+    for (const w in (rk.w || {})) for (const s of ['zh', 'en']) {
+      const rv = rk.w[w] && rk.w[w][s]; if (!rv) continue;
+      lk.w[w] = lk.w[w] || {};
+      const lv = lk.w[w][s];
+      if (!lv || (rv.s || 0) > (lv.s || 0)) lk.w[w][s] = rv;
+    }
+  }
+  if ((r.t || 0) > (P.t || 0)) { P.unlockAll = !!r.unlockAll; P.kids.g1.name = r.kids.g1?.name || ''; P.kids.g3.name = r.kids.g3?.name || ''; P.t = r.t; }
+}
+(async () => {
+  try {
+    if (!window.claude || !claude.use) return;
+    const [d, u] = await Promise.all([claude.use('db'), claude.use('user')]);
+    if (!d || !u) return;
+    const id = await u.id(); if (!id) return;
+    db = d; uid = id;
+    const snap = await db.doc('data/users/' + id + '/progress').get();
+    if (snap && snap.exists) merge(snap.data());
+    synced = true; saveLocal(); push();
+    if (view === 'home' || view === 'weeks' || view === 'parent') go(view);
+  } catch (e) {}
+})();
+
+const kname = k => P.kids[k].name || KIDS[k].grade;
+const rec = (k, w, s) => (P.kids[k].w[w] || {})[s];
+const done = (k, w, s) => !!rec(k, w, s);
+const wkDone = (k, w) => done(k, w, 'zh') && done(k, w, 'en');
+const unlocked = (k, w) => w === 1 || P.unlockAll || wkDone(k, w - 1);
+const totalStars = k => Object.values(P.kids[k].w).reduce((a, o) => a + (o.zh?.s || 0) + (o.en?.s || 0), 0);
+const curWeek = k => { for (const t of THEMES) if (!wkDone(k, t.w)) return t.w; return 12; };
+const starStr = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+
+/* ---------- speech ---------- */
+let voices = [], ctts = null, tok = 0;
+const loadV = () => { try { voices = speechSynthesis.getVoices() || []; } catch (e) {} };
+loadV(); try { speechSynthesis.onvoiceschanged = () => { loadV(); ttsNote(); }; } catch (e) {}
+try { if (window.claude && claude.use) claude.use('tts').then(t => { ctts = t; ttsNote(); }).catch(() => {}); } catch (e) {}
+function voiceFor(lang) {
+  const prefs = lang === 'zh' ? ['zh-tw', 'zh-hant', 'zh-hk', 'zh-cn', 'zh', 'cmn'] : ['en-us', 'en-gb', 'en'];
+  for (const p of prefs) { const v = voices.find(v => (v.lang || '').replace('_', '-').toLowerCase().startsWith(p)); if (v) return v; }
+  return null;
+}
+function stopSpeak() { tok++; try { speechSynthesis.cancel(); } catch (e) {} try { ctts && ctts.stop(); } catch (e) {} }
+function speak(text, lang = 'zh') {
+  stopSpeak(); const my = tok;
+  return new Promise(res => {
+    const v = voiceFor(lang);
+    if (v && window.speechSynthesis) {
+      const u = new SpeechSynthesisUtterance(text);
+      u.voice = v; u.lang = v.lang; u.rate = lang === 'zh' ? 0.85 : 0.8;
+      let fin = false; const end = () => { if (!fin) { fin = true; res(my === tok); } };
+      u.onend = end; u.onerror = end;
+      try { speechSynthesis.speak(u); } catch (e) { end(); }
+      setTimeout(end, 4000 + text.length * 400);
+    } else if (ctts) {
+      ctts.speak(text, {language: lang === 'zh' ? 'zh-TW' : 'en', rate: 0.85}).then(() => res(my === tok)).catch(() => res(false));
+    } else res(false);
+  });
+}
+async function say(list) { for (const [t, l] of list) { const ok = await speak(t, l); if (!ok) return false; } return true; }
+function ttsNote() {
+  const el = $('#ttsNote'); if (!el) return;
+  const z = voiceFor('zh'), e = voiceFor('en');
+  el.textContent = (z && e) || ctts ? '' : '提醒：這台裝置找不到' + (!z ? '中文' : '') + (!z && !e ? '和' : '') + (!e ? '英文' : '') + '語音，題目可能不會唸出來。iPad 可到「設定 → 輔助使用 → 朗讀內容 → 聲音」下載「國語（台灣）」與英文語音。';
+}
+
+/* ---------- sounds ---------- */
+let AC = null;
+function beep(ok) {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const now = AC.currentTime, notes = ok ? [660, 880] : [220, 180];
+    notes.forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = ok ? 'triangle' : 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, now + i * .12); g.gain.exponentialRampToValueAtTime(.25, now + i * .12 + .02); g.gain.exponentialRampToValueAtTime(.0001, now + i * .12 + .2); o.connect(g).connect(AC.destination); o.start(now + i * .12); o.stop(now + i * .12 + .22); });
+  } catch (e) {}
+}
+
+/* ---------- views ---------- */
+let view = 'home', S = {kid: null, week: null, subj: null};
+const VIEWS = {home: '#vHome', weeks: '#vWeeks', week: '#vWeek', lesson: '#vLesson', parent: '#vParent'};
+function go(v) {
+  if (v !== 'lesson') stopSpeak();
+  view = v;
+  for (const k in VIEWS) $(VIEWS[k]).classList.toggle('hide', k !== v);
+  ({home: rHome, weeks: rWeeks, week: rWeek, parent: rParent, lesson: () => {}})[v]();
+  window.scrollTo(0, 0);
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
+
+function rHome() {
+  $('#kids').innerHTML = ['g1', 'g3'].map(k => `<button class="kid ${k}" data-kid="${k}"><span class="face">${KIDS[k].face}</span><h2>${esc(kname(k))}</h2><span class="meta">${KIDS[k].grade}・第 ${curWeek(k)} 週・已得 ${totalStars(k)} 顆 ★</span><span class="go">開始學習</span></button>`).join('');
+  ttsNote();
+}
+$('#kids').addEventListener('click', e => { const b = e.target.closest('[data-kid]'); if (!b) return; S.kid = b.dataset.kid; speak('嗨，' + kname(S.kid) + '！選一個星期來學習吧。'); go('weeks'); });
+
+function rWeeks() {
+  const k = S.kid, cw = curWeek(k);
+  $('#wkTitle').textContent = kname(k) + '的課程';
+  $('#wkStars').textContent = '★ ' + totalStars(k);
+  $('#weeks').innerHTML = THEMES.map(t => {
+    const lock = !unlocked(k, t.w), d = wkDone(k, t.w);
+    const zs = rec(k, t.w, 'zh')?.s || 0, es = rec(k, t.w, 'en')?.s || 0;
+    return `<button class="wk${lock ? ' lock' : ''}${d ? ' done' : ''}${t.w === cw && !d ? ' now' : ''}" data-w="${t.w}"><span class="pic">${t.pic}</span><b>第 ${t.w} 週</b><small>${t.zh}</small><span class="s"><span>國 <span class="stars">${starStr(zs)}</span></span><span>英 <span class="stars">${starStr(es)}</span></span></span></button>`;
+  }).join('');
+}
+$('#weeks').addEventListener('click', e => {
+  const b = e.target.closest('[data-w]'); if (!b) return;
+  const w = +b.dataset.w;
+  if (!unlocked(S.kid, w)) { b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400); speak('要先完成第' + (w - 1) + '週的國語和英語，才能打開喔！'); return; }
+  S.week = w; go('week');
+});
+
+function rWeek() {
+  const t = THEMES[S.week - 1], k = S.kid;
+  $('#wTitle').textContent = '第 ' + t.w + ' 週';
+  $('#wPic').textContent = t.pic;
+  $('#wTheme').textContent = t.zh;
+  $('#wSub').textContent = t.en + (t.review ? '・複習週' : '');
+  const m = [['zh', 'ㄅ', '國語任務', '生字、寫字、閱讀、小測驗'], ['en', 'Aa', '英語任務', k === 'g1' ? '字母、單字、聽一聽' : '發音、單字、句子、閱讀']];
+  $('#missions').innerHTML = m.map(([s, ic, h, d]) => { const r = rec(k, S.week, s); return `<button class="mis ${s}" data-s="${s}"><span class="ic">${ic}</span><h3>${h}</h3><span>${d}・約 20–30 分鐘</span><span class="st">${r ? starStr(r.s) : '還沒開始'}</span></button>`; }).join('');
+  speak('第' + t.w + '週，' + t.zh + '。先做國語，再做英語喔！');
+}
+$('#missions').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; S.subj = b.dataset.s; startLesson(); });
+
+/* ---------- lesson builders ---------- */
+const g1zhItems = w => G1ZH[w].chars.map(([c, zy, word, pic]) => ({c, zy, word, pic, w}));
+const g3zhItems = w => G3ZH[w].chars.map(([c, zy, b, word]) => ({c, zy, b, word, w}));
+const RADS = [...new Set(Object.values(G3ZH).flatMap(d => d.chars.map(x => x[2])))];
+const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+function mcq(instr, prompt, right, wrongs, optCls, lang) {
+  const opts = shuffle([right, ...wrongs]);
+  return {type: 'mcq', instr, prompt, opts, ans: opts.indexOf(right), optCls, lang};
+}
+const sayZh = x => x.word + '的' + x.c;
+
+function stepsG1zh(w) {
+  const ch = g1zhItems(w), d = G1ZH[w], st = [];
+  st.push({type: 'cards', instr: '今天要認識六個新的字。看一看、聽一聽，再按箭頭看下一張。', items: ch.map(x => ({big: x.c, sub: x.zy, note: x.word, pic: x.pic, say: sayZh(x), lang: 'zh'}))});
+  st.push({type: 'write', instr: '先看筆順，再用手指跟著寫。', chars: ch});
+  st.push({type: 'read', instr: '聽兒歌，跟著一起唸。', title: d.song.title, lines: d.song.lines, lang: 'zh'});
+  sample(ch, 4).forEach(x => st.push(mcq('聽一聽，是哪一個字？', {ear: true, say: sayZh(x), lang: 'zh'}, x.c, others(ch, x, 2).map(o => o.c), 'kai')));
+  sample(ch, 3).forEach(x => st.push(mcq('看圖，空格裡要填哪一個字？', {pic: x.pic, text: x.word.replace(x.c, '＿')}, x.c, others(ch, x, 2).map(o => o.c), 'kai')));
+  d.orders.forEach(o => st.push(orderStep('把詞語排成一句話。', o, 'zh')));
+  return st;
+}
+function orderStep(instr, parts, lang) {
+  let end = '';
+  const p = parts.slice();
+  if (/^[。！？]$/.test(p[p.length - 1])) end = p.pop();
+  return {type: 'order', instr, parts: p, end, lang};
+}
+function stepsG3zh(w) {
+  const ch = g3zhItems(w), d = G3ZH[w], st = [];
+  st.push({type: 'cards', instr: '這週有六個生字。注意它的部首和語詞。', items: ch.map(x => ({big: x.c, sub: x.zy, note: '部首「' + x.b + '」・' + x.word, say: sayZh(x), lang: 'zh'}))});
+  st.push({type: 'write', instr: '看筆順，再用手指寫一次。寫錯了會有提示。', chars: ch});
+  sample(ch, 3).forEach(x => st.push(mcq('這個字的部首是哪一個？', {big: x.c, say: sayZh(x) + '，部首是哪一個？', lang: 'zh'}, x.b, others(RADS, x.b, 2), 'kai')));
+  st.push({type: 'read', instr: '聽一聽，也跟著讀一讀這篇短文。', title: d.title, lines: splitZh(d.text), lang: 'zh', prose: true});
+  d.qs.forEach(([q, o]) => st.push(mcq('想一想短文的內容，回答問題。', {text: q, say: q, lang: 'zh'}, o[0], o.slice(1), 'long')));
+  const [idm, mean, iq, io] = d.idiom;
+  st.push({type: 'cards', instr: '學一個成語。', items: [{big: idm, cls: 'mid', note: mean, say: idm + '。' + mean, lang: 'zh'}]});
+  st.push(mcq('這個成語怎麼用？', {text: iq, say: iq.replace(/＿+/g, '空格'), lang: 'zh'}, io[0], io.slice(1), 'long'));
+  const [pat, ex, fill, fo, ord] = d.pat;
+  st.push({type: 'cards', instr: '學一個句型。', items: [{big: pat, cls: 'mid', note: ex, say: pat.replace(/……/g, '') + '。例如：' + ex, lang: 'zh'}]});
+  st.push(mcq('空格裡要填什麼？', {text: fill, say: fill.replace(/＿+/g, '空格'), lang: 'zh'}, fo[0], fo.slice(1), ''));
+  st.push(orderStep('用這週的句型，把句子排好。', ord, 'zh'));
+  return st;
+}
+function splitZh(t) { return (t.match(/[^。！？]+[。！？]+」?/g) || [t]).map(s => s.trim()); }
+
+function stepsG1en(w) {
+  const d = G1EN[w], st = [];
+  st.push({type: 'cards', instr: '這週要學新的英文字母。聽它怎麼唸。', items: d.letters.map(([L, word, pic]) => ({big: L + L.toLowerCase(), cls: 'en', sub: word, pic, say: L + '. ' + L + ' is for ' + word + '. ' + word + '.', lang: 'en'}))});
+  st.push({type: 'trace', instr: '用手指沿著灰色的字母描一描。', letters: d.letters.flatMap(([L]) => [L, L.toLowerCase()])});
+  d.letters.forEach(([L], i) => { const low = i % 2 === 1; const f = c => low ? c.toLowerCase() : c; st.push(mcq('聽一聽，是哪一個字母？', {ear: true, say: L, lang: 'en'}, f(L), others(ABC, L, 2).map(f), 'abc')); });
+  const allL = Object.values(G1EN).flatMap(x => x.letters);
+  d.letters.slice(0, 2).forEach(([L, word, pic]) => st.push(mcq('哪一張圖的英文是這個字母開頭？', {big: L + L.toLowerCase(), abc: true, say: L, lang: 'en'}, pic, sample(allL.filter(x => x[0] !== L), 2).map(x => x[2]), 'pic')));
+  const last = d.abcReview ? 26 : ABC.indexOf(d.letters[d.letters.length - 1][0]) + 1;
+  st.push(orderStep('照字母的順序排排看。', ABC.slice(Math.max(0, last - 5), last), 'en'));
+  st.push({type: 'cards', instr: '學新單字。點卡片可以再聽一次。', items: d.words.map(([wd, pic]) => ({pic, sub: wd, say: wd, lang: 'en'}))});
+  d.words.forEach(([wd, pic]) => st.push(mcq('聽一聽，是哪一張圖？', {ear: true, say: wd, lang: 'en'}, pic, others(d.words, d.words.find(x => x[0] === wd), 2).map(x => x[1]), 'pic')));
+  st.push({type: 'cards', instr: '聽一聽這些句子。', items: d.sents.map(([s, pic]) => ({pic, note: s, ncls: 'en', say: s, lang: 'en'}))});
+  sample(d.sents, 2).forEach(sx => st.push(mcq('聽句子，選出對的圖。', {ear: true, say: sx[0], lang: 'en'}, sx[1], others(d.sents, sx, 2).map(x => x[1]), 'pic')));
+  return st;
+}
+function stepsG3en(w) {
+  const d = G3EN[w], st = [];
+  const [pname, pl, pw] = d.ph;
+  st.push({type: 'cards', instr: '自然發音：聽聽這個音，還有用到它的單字。', items: [{big: pl, cls: 'en', sub: pname, say: pw.map(x => x[0]).join(', '), lang: 'en'}, ...pw.map(([wd, pic]) => ({pic, sub: wd, say: wd, lang: 'en'}))]});
+  sample(pw.filter(x => x[0].length <= 5), 3).forEach(([wd, pic]) => st.push({type: 'spell', instr: '聽單字，把字母拼出來。', word: wd, pic}));
+  st.push({type: 'cards', instr: '這週的新單字。', items: d.words.map(([wd, pic]) => ({pic, sub: wd, say: wd, lang: 'en'}))});
+  sample(d.words, 3).forEach(x => st.push(mcq('聽一聽，是哪一張圖？', {ear: true, say: x[0], lang: 'en'}, x[1], others(d.words, x, 2).map(y => y[1]), 'pic')));
+  sample(d.words, 3).forEach(x => st.push(mcq('看圖，選出正確的英文。', {pic: x[1]}, x[0], others(d.words, x, 2).map(y => y[0]), 'en')));
+  st.push({type: 'cards', instr: '學句型：一問一答。', items: d.pats.map(([q, a, pic]) => ({pic, sub: q, note: a, ncls: 'en', say: q + ' ' + a, lang: 'en'}))});
+  d.orders.forEach(o => st.push(orderStep('把英文單字排成句子。', o, 'en')));
+  st.push({type: 'read', instr: '聽一聽，也跟著讀這篇英文短文。', title: d.read.title, lines: d.read.text, lang: 'en'});
+  d.read.qs.forEach(([q, o]) => st.push(mcq('回答短文的問題。', {text: q, say: q, lang: 'en', en: true}, o[0], o.slice(1), 'en long')));
+  return st;
+}
+function stepsReview(k, s, weeks, big) {
+  const st = [], n = big ? 1.5 : 1, N = x => Math.round(x * n);
+  if (k === 'g1' && s === 'zh') {
+    const ch = weeks.flatMap(g1zhItems);
+    sample(ch, N(6)).forEach(x => st.push(mcq('聽一聽，是哪一個字？', {ear: true, say: sayZh(x), lang: 'zh'}, x.c, others(ch, x, 2).map(o => o.c), 'kai')));
+    st.push({type: 'write', instr: '複習寫字。', chars: sample(ch, 3)});
+    sample(ch, N(4)).forEach(x => st.push(mcq('看圖，空格裡要填哪一個字？', {pic: x.pic, text: x.word.replace(x.c, '＿')}, x.c, others(ch.filter(o => o.w === x.w), x, 2).map(o => o.c), 'kai')));
+    sample(weeks.flatMap(w => G1ZH[w].orders), N(2)).forEach(o => st.push(orderStep('把詞語排成一句話。', o, 'zh')));
+  } else if (k === 'g3' && s === 'zh') {
+    const ch = weeks.flatMap(g3zhItems), ids = weeks.map(w => G3ZH[w].idiom), pats = weeks.map(w => G3ZH[w].pat);
+    sample(ids, N(4)).forEach(x => st.push(mcq('哪一個成語是這個意思？', {text: x[1], say: x[1], lang: 'zh'}, x[0], others(ids, x, 2).map(y => y[0]), 'kai2')));
+    sample(ch, N(4)).forEach(x => st.push(mcq('這個字的部首是哪一個？', {big: x.c, say: sayZh(x) + '，部首是哪一個？', lang: 'zh'}, x.b, others(RADS, x.b, 2), 'kai')));
+    st.push({type: 'write', instr: '複習寫字。', chars: sample(ch, 3)});
+    sample(pats, N(3)).forEach(p => st.push(mcq('空格裡要填什麼？', {text: p[2], say: p[2].replace(/＿+/g, '空格'), lang: 'zh'}, p[3][0], p[3].slice(1), '')));
+    sample(pats, N(2)).forEach(p => st.push(orderStep('把句子排好。', p[4], 'zh')));
+  } else if (k === 'g1') {
+    const L = weeks.flatMap(w => G1EN[w].letters), W = weeks.flatMap(w => G1EN[w].words);
+    sample(L, N(5)).forEach(([l]) => st.push(mcq('聽一聽，是哪一個字母？', {ear: true, say: l, lang: 'en'}, l, others(ABC, l, 2), 'abc')));
+    st.push({type: 'trace', instr: '描一描字母。', letters: sample(L, 2).flatMap(([l]) => [l, l.toLowerCase()])});
+    sample(W, N(6)).forEach(x => st.push(mcq('聽一聽，是哪一張圖？', {ear: true, say: x[0], lang: 'en'}, x[1], sample(W.filter(y => y[1] !== x[1] && y[0] !== x[0]), 2).map(y => y[1]), 'pic')));
+    const last = big ? 26 : ABC.indexOf(G1EN[weeks[weeks.length - 1]].letters.slice(-1)[0][0]) + 1;
+    st.push(orderStep('照字母的順序排排看。', ABC.slice(last - 6, last), 'en'));
+  } else {
+    const W = weeks.flatMap(w => G3EN[w].words), PW = weeks.flatMap(w => G3EN[w].ph[2]), O = weeks.flatMap(w => G3EN[w].orders);
+    sample(W, N(4)).forEach(x => st.push(mcq('聽一聽，是哪一張圖？', {ear: true, say: x[0], lang: 'en'}, x[1], sample(W.filter(y => y[1] !== x[1]), 2).map(y => y[1]), 'pic')));
+    sample(W, N(4)).forEach(x => st.push(mcq('看圖，選出正確的英文。', {pic: x[1]}, x[0], sample(W.filter(y => y[0] !== x[0] && y[1] !== x[1]), 2).map(y => y[0]), 'en')));
+    sample(PW.filter(x => x[0].length <= 5), N(3)).forEach(([wd, pic]) => st.push({type: 'spell', instr: '聽單字，把字母拼出來。', word: wd, pic}));
+    sample(O, N(2)).forEach(o => st.push(orderStep('把英文單字排成句子。', o, 'en')));
+  }
+  return shuffleReview(st);
+}
+function shuffleReview(st) { return st; }
+function buildSteps(k, w, s) {
+  const t = THEMES[w - 1];
+  if (t.review) return stepsReview(k, s, t.review, w === 12);
+  return ({g1zh: stepsG1zh, g3zh: stepsG3zh, g1en: stepsG1en, g3en: stepsG3en})[k + s](w);
+}
+
+/* ---------- lesson engine ---------- */
+let L = null;
+function startLesson() {
+  L = {steps: buildSteps(S.kid, S.week, S.subj), i: 0, ok: 0, total: 0, cleanup: null};
+  go('lesson'); showStep();
+}
+const stage = $('#stage'), nextB = $('#next');
+function setDone(auto) {
+  nextB.disabled = false; nextB.classList.add('pulse');
+  if (auto) setTimeout(() => { if (L && L.cur === auto) advance(); }, 300);
+}
+function scored(first) { L.total++; if (first) L.ok++; }
+function advance() { if (!L) return; L.cleanup && L.cleanup(); L.cleanup = null; L.i++; if (L.i >= L.steps.length) finish(); else showStep(); }
+nextB.addEventListener('click', advance);
+$('#quit').addEventListener('click', () => {
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = '<div><b>要離開嗎？</b><span>這次的進度不會保存喔。</span><div class="row"><button class="btn2" id="mStay">繼續學習</button><button class="danger" id="mGo">離開</button></div></div>';
+  document.body.appendChild(m);
+  m.querySelector('#mStay').onclick = () => m.remove();
+  m.querySelector('#mGo').onclick = () => { m.remove(); L && L.cleanup && L.cleanup(); L = null; go('week'); };
+});
+$('#replay').addEventListener('click', () => L && L.replay && L.replay());
+
+function showStep() {
+  const st = L.steps[L.i];
+  L.cur = {}; const cur = L.cur;
+  nextB.disabled = true; nextB.classList.remove('pulse');
+  $('#progI').style.width = (L.i / L.steps.length * 100) + '%';
+  stage.innerHTML = `<div class="instr">${esc(st.instr)}</div>`;
+  const body = document.createElement('div');
+  body.style.cssText = 'display:contents';
+  stage.appendChild(body);
+  R[st.type](st, body, cur);
+  window.scrollTo(0, 0);
+}
+
+const R = {};
+/* cards */
+R.cards = (st, el, cur) => {
+  let i = 0; const seen = new Set();
+  const n = st.items.length;
+  el.insertAdjacentHTML('beforeend', `<button class="card" id="cd"></button>${n > 1 ? '<div class="cnav"><button id="cp" aria-label="上一張">◀</button><div class="dots" id="dots"></div><button id="cn" aria-label="下一張">▶</button></div>' : ''}`);
+  const cd = el.querySelector('#cd');
+  const draw = (speakIt, intro) => {
+    const it = st.items[i]; seen.add(i);
+    cd.innerHTML = (it.pic ? `<span class="pic">${it.pic}</span>` : '') + (it.big ? `<span class="big ${it.cls || ''}">${esc(it.big)}</span>` : '') + (it.sub ? `<span class="sub ${it.lang === 'en' ? 'en' : ''}">${esc(it.sub)}</span>` : '') + (it.note ? `<span class="note ${it.ncls || ''}">${esc(it.note)}</span>` : '');
+    if (n > 1) el.querySelector('#dots').innerHTML = st.items.map((_, j) => `<i class="${seen.has(j) ? 'on' : ''}"></i>`).join('');
+    if (speakIt) say(intro ? [[st.instr, 'zh'], [it.say, it.lang]] : [[it.say, it.lang]]);
+    if (seen.size === n) setDone();
+  };
+  cd.onclick = () => say([[st.items[i].say, st.items[i].lang]]);
+  if (n > 1) {
+    el.querySelector('#cp').onclick = () => { i = (i - 1 + n) % n; draw(true); };
+    el.querySelector('#cn').onclick = () => { i = (i + 1) % n; draw(true); };
+  }
+  L.replay = () => say([[st.items[i].say, st.items[i].lang]]);
+  draw(true, true);
+};
+/* mcq */
+R.mcq = (st, el, cur) => {
+  const p = st.prompt;
+  let ph = '';
+  if (p.ear) ph += `<button class="ear" aria-label="再聽一次">🔊</button>`;
+  if (p.pic) ph += `<span class="pic">${p.pic}</span>`;
+  if (p.big) ph += `<span class="big" style="${p.abc ? 'font-family:var(--abc)' : ''}">${esc(p.big)}</span>`;
+  if (p.text) ph += `<span class="txt ${p.en ? 'en' : ''}">${esc(p.text)}</span>`;
+  const cls = st.optCls || '';
+  const long = /long/.test(cls) || st.opts.some(o => String(o).length > 8);
+  el.insertAdjacentHTML('beforeend', `<div class="prompt">${ph}</div><div class="opts ${long ? 'long' : ''}">${st.opts.map((o, j) => `<button class="opt ${cls.replace('long', '').replace('kai2', 'kai').trim()}" data-j="${j}" ${cls === 'kai2' ? 'style="font-size:36px"' : cls === 'pic' && [...String(o)].length > 2 ? 'style="font-size:34px"' : ''}>${esc(o)}</button>`).join('')}</div>`);
+  const replay = () => p.say ? say([[p.say, p.lang]]) : say([[st.instr, 'zh']]);
+  L.replay = replay;
+  const ear = el.querySelector('.ear'); if (ear) ear.onclick = replay;
+  say([[st.instr, 'zh'], ...(p.say ? [[p.say, p.lang]] : [])]);
+  let tries = 0, over = false;
+  el.querySelector('.opts').addEventListener('click', async e => {
+    const b = e.target.closest('.opt'); if (!b || over || b.classList.contains('no')) return;
+    const j = +b.dataset.j;
+    if (j === st.ans) {
+      over = true; b.classList.add('yes'); beep(true); scored(tries === 0);
+      setDone();
+      await say([[pick(PRAISE), 'zh']]);
+      if (L && L.cur === cur) setTimeout(() => { if (L && L.cur === cur) advance(); }, 250);
+    } else {
+      tries++; b.classList.add('no', 'shake'); beep(false);
+      say([['再想想看。', 'zh']]);
+    }
+  });
+};
+/* order */
+R.order = (st, el, cur) => {
+  const en = st.lang === 'en';
+  const pool = shuffle(st.parts.map((t, j) => ({t, j})));
+  if (pool.map(x => x.t).join() === st.parts.join() && pool.length > 1) pool.reverse();
+  el.insertAdjacentHTML('beforeend', `<div class="line" id="ln"></div><div class="chips" id="pl">${pool.map((x, k) => `<button class="chip ${en ? 'en' : ''}" data-k="${k}">${esc(x.t)}</button>`).join('')}</div>`);
+  const ln = el.querySelector('#ln'), pl = el.querySelector('#pl');
+  let built = [], tries = 0, over = false;
+  const sentence = () => st.parts.join(en ? ' ' : '').replace(/ ?，/g, '，') + st.end;
+  const drawLine = () => { ln.innerHTML = built.map((k, i) => `<button class="chip ${en ? 'en' : ''}" data-b="${i}">${esc(pool[k].t)}</button>`).join('') + (built.length === pool.length && st.end ? `<span class="chip" style="border:0;box-shadow:none;background:none">${st.end}</span>` : ''); pl.querySelectorAll('.chip').forEach(c => c.classList.toggle('used', built.includes(+c.dataset.k))); };
+  pl.onclick = e => { const c = e.target.closest('[data-k]'); if (!c || over || built.includes(+c.dataset.k)) return; built.push(+c.dataset.k); if (en) speak(pool[+c.dataset.k].t, 'en'); drawLine(); check(); };
+  ln.onclick = e => { const c = e.target.closest('[data-b]'); if (!c || over) return; built.splice(+c.dataset.b, 1); drawLine(); };
+  const check = async () => {
+    if (built.length < pool.length) return;
+    if (built.map(k => pool[k].t).join('|') === st.parts.join('|')) {
+      over = true; ln.classList.add('ok'); beep(true); scored(tries === 0); setDone();
+      await say([[sentence(), st.lang], [pick(PRAISE), 'zh']]);
+      if (L && L.cur === cur) advance();
+    } else {
+      tries++; beep(false); ln.classList.add('shake');
+      say([['順序不太對，再試一次。', 'zh']]);
+      setTimeout(() => { ln.classList.remove('shake'); built = []; drawLine(); }, 700);
+    }
+  };
+  L.replay = () => say([[st.instr, 'zh']]);
+  say([[st.instr, 'zh']]);
+};
+/* spell */
+R.spell = (st, el, cur) => {
+  const word = st.word, letters = word.split('');
+  const extra = sample('abcdefghijklmnopqrstuvwxyz'.split('').filter(c => !letters.includes(c)), 2);
+  const pool = shuffle([...letters, ...extra]);
+  el.insertAdjacentHTML('beforeend', `<div class="prompt"><span class="pic">${st.pic}</span><button class="ear" aria-label="再聽一次">🔊</button></div><div class="slots" id="sl"></div><div class="chips" id="pl">${pool.map((c, k) => `<button class="chip en" style="min-width:62px;font-size:34px" data-k="${k}">${c}</button>`).join('')}</div>`);
+  const sl = el.querySelector('#sl'), pl = el.querySelector('#pl');
+  let built = [], tries = 0, over = false;
+  const draw = () => { sl.innerHTML = letters.map((_, i) => `<button class="slot" data-b="${i}">${built[i] !== undefined ? pool[built[i]] : ''}</button>`).join(''); pl.querySelectorAll('.chip').forEach(c => c.classList.toggle('used', built.includes(+c.dataset.k))); };
+  const rp = () => say([[word, 'en']]);
+  L.replay = rp; el.querySelector('.ear').onclick = rp;
+  pl.onclick = e => { const c = e.target.closest('[data-k]'); if (!c || over || built.includes(+c.dataset.k)) return; built.push(+c.dataset.k); draw(); check(); };
+  sl.onclick = e => { const c = e.target.closest('[data-b]'); if (!c || over) return; const i = +c.dataset.b; if (i < built.length) { built.splice(i, 1); draw(); } };
+  const check = async () => {
+    if (built.length < letters.length) return;
+    if (built.map(k => pool[k]).join('') === word) {
+      over = true; beep(true); scored(tries === 0); setDone();
+      sl.querySelectorAll('.slot').forEach(s => s.style.borderColor = 'var(--ok)');
+      await say([[word.split('').join(', ') + '. ' + word + '!', 'en'], [pick(PRAISE), 'zh']]);
+      if (L && L.cur === cur) advance();
+    } else {
+      tries++; beep(false); sl.classList.add('shake'); say([['再聽一次，慢慢拼。', 'zh'], [word, 'en']]);
+      setTimeout(() => { sl.classList.remove('shake'); built = []; draw(); }, 700);
+    }
+  };
+  draw();
+  say([[st.instr, 'zh'], [word, 'en']]);
+};
+/* read */
+R.read = (st, el, cur) => {
+  el.insertAdjacentHTML('beforeend', `<div class="reader ${st.lang === 'en' ? 'en' : ''} ${st.prose ? 'prose' : ''}"><h3>${esc(st.title)}</h3><div>${st.lines.map((l, i) => `<button class="ln" data-i="${i}">${esc(l)}</button>`).join('')}</div></div><button class="btn2" id="playAll">▶ 從頭唸一次</button>`);
+  const lns = [...el.querySelectorAll('.ln')];
+  const hl = i => lns.forEach((b, j) => b.classList.toggle('on', j === i));
+  const playAll = async (intro) => {
+    if (intro) { const ok = await say([[st.instr, 'zh']]); if (!ok) return; }
+    for (let i = 0; i < st.lines.length; i++) { if (!L || L.cur !== cur) return; hl(i); const ok = await speak(st.lines[i], st.lang); if (!ok) { hl(-1); return; } }
+    hl(-1); setDone();
+  };
+  el.querySelector('#playAll').onclick = () => playAll(false);
+  el.querySelector('.reader').onclick = e => { const b = e.target.closest('.ln'); if (!b) return; const i = +b.dataset.i; hl(i); speak(st.lines[i], st.lang).then(() => hl(-1)); };
+  L.replay = () => playAll(false);
+  const fallback = setTimeout(() => { if (L && L.cur === cur) setDone(); }, 12000 + st.lines.join('').length * 250);
+  L.cleanup = () => clearTimeout(fallback);
+  playAll(true);
+};
+/* write (Hanzi Writer) */
+R.write = (st, el, cur) => {
+  let i = 0, writer = null;
+  const gridSvg = '<svg class="bg" viewBox="0 0 100 100" preserveAspectRatio="none"><g stroke="currentColor" stroke-width=".6" stroke-dasharray="2 2" opacity=".35"><line x1="50" y1="0" x2="50" y2="100"/><line x1="0" y1="50" x2="100" y2="50"/><line x1="0" y1="0" x2="100" y2="100"/><line x1="100" y1="0" x2="0" y2="100"/></g></svg>';
+  el.insertAdjacentHTML('beforeend', `<div class="wbox"><div class="grid" style="color:var(--zh)">${gridSvg}<div class="hw" id="hw"></div></div><div class="winfo"><span class="zy" id="wzy"></span><span class="wd" id="wwd"></span><span class="note" id="wct"></span><div class="row"><button class="btn2" id="wAni">👀 看筆順</button><button class="btn2" id="wRe">↺ 重寫</button></div><button class="btn2 hide" id="wDone">✔ 寫好了</button></div></div>`);
+  const hw = el.querySelector('#hw');
+  const size = () => hw.getBoundingClientRect().width || 280;
+  const cleanup = () => { try { writer && writer.cancelQuiz && writer.cancelQuiz(); } catch (e) {} hw.innerHTML = ''; writer = null; };
+  L.cleanup = cleanup;
+  const quiz = () => {
+    if (!writer) return;
+    writer.quiz({showHintAfterMisses: 2, highlightOnComplete: true, leniency: 1.3, onComplete: async d => {
+      scored((d.totalMistakes || 0) <= 2); beep(true);
+      await say([[pick(['寫得好！', '好漂亮的字！', '很棒！']), 'zh']]);
+      if (!L || L.cur !== cur) return;
+      nextChar();
+    }});
+  };
+  const fallbackDraw = x => {
+    hw.innerHTML = `<div style="position:absolute;inset:0;display:grid;place-items:center;font:700 ${Math.round(size() * .8)}px var(--kai);color:var(--line)">${x.c}</div><canvas style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas>`;
+    const cv = hw.querySelector('canvas'); padCanvas(cv, 'var(--zh)', 14);
+    el.querySelector('#wDone').classList.remove('hide');
+  };
+  const show = (intro) => {
+    const x = st.chars[i]; cleanup();
+    el.querySelector('#wzy').textContent = x.zy;
+    el.querySelector('#wwd').textContent = x.word;
+    el.querySelector('#wct').textContent = '第 ' + (i + 1) + ' / ' + st.chars.length + ' 個字';
+    if (window.HanziWriter) {
+      const s = size();
+      writer = HanziWriter.create(hw, x.c, {width: s, height: s, padding: s * .06, showOutline: true, showCharacter: false, strokeColor: '#e8553d', radicalColor: '#2a6fdb', outlineColor: '#cfc4b4', drawingColor: '#2b2320', drawingWidth: Math.max(18, s / 14), strokeAnimationSpeed: 1, delayBetweenStrokes: 250, charDataLoader: (c, ok, bad) => HZ[c] ? ok(HZ[c]) : fetch('https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/' + encodeURIComponent(c) + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(ok).catch(() => { bad && bad(); }), onLoadCharDataError: () => { if (st.chars[i] === x) { writer = null; fallbackDraw(x); } }});
+      say([...(intro ? [[st.instr, 'zh']] : []), [sayZh(x), 'zh']]).then(() => {
+        if (!L || L.cur !== cur || st.chars[i] !== x || !writer) return;
+        writer.animateCharacter({onComplete: () => { if (writer && st.chars[i] === x) quiz(); }});
+      });
+    } else { fallbackDraw(x); say([...(intro ? [[st.instr, 'zh']] : []), [sayZh(x), 'zh']]); }
+  };
+  const nextChar = () => { i++; if (i >= st.chars.length) { i = st.chars.length - 1; setDone(); say([['全部寫完了！按下一步。', 'zh']]); } else show(false); };
+  el.querySelector('#wAni').onclick = () => { if (writer) { try { writer.cancelQuiz(); } catch (e) {} writer.animateCharacter({onComplete: quiz}); } };
+  el.querySelector('#wRe').onclick = () => { if (writer) quiz(); else show(false); };
+  el.querySelector('#wDone').onclick = () => { scored(true); nextChar(); };
+  L.replay = () => say([[sayZh(st.chars[i]), 'zh']]);
+  requestAnimationFrame(() => show(true));
+};
+function padCanvas(cv, color, w) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  cv.width = r.width * dpr; cv.height = r.height * dpr;
+  const g = cv.getContext('2d'); g.scale(dpr, dpr); g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = w;
+  g.strokeStyle = color.startsWith('var') ? getComputedStyle(document.body).getPropertyValue(color.slice(4, -1)).trim() : color;
+  let down = false, lx = 0, ly = 0;
+  const pt = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  cv.onpointerdown = e => { down = true; cv.setPointerCapture(e.pointerId); [lx, ly] = pt(e); g.beginPath(); g.arc(lx, ly, w / 2, 0, 7); g.fillStyle = g.strokeStyle; g.fill(); };
+  cv.onpointermove = e => { if (!down) return; const [x, y] = pt(e); g.beginPath(); g.moveTo(lx, ly); g.lineTo(x, y); g.stroke(); lx = x; ly = y; };
+  cv.onpointerup = cv.onpointercancel = e => { down = false; cv.onstrokeend && cv.onstrokeend(); };
+  return g;
+}
+/* trace letters */
+R.trace = (st, el, cur) => {
+  let i = 0, clears = 0;
+  el.insertAdjacentHTML('beforeend', `<div class="tbox"><canvas id="tg"></canvas><canvas id="ti"></canvas></div><div class="row"><button class="btn2" id="tc">↺ 擦掉重描</button><span class="note" id="tn"></span></div>`);
+  const tg = el.querySelector('#tg'), ti = el.querySelector('#ti');
+  let mask = null, maskT = null, ink = null;
+  const setup = () => {
+    const ch = st.letters[i], r = tg.getBoundingClientRect(), W = r.width, dpr = window.devicePixelRatio || 1;
+    el.querySelector('#tn').textContent = '第 ' + (i + 1) + ' / ' + st.letters.length + ' 個';
+    tg.width = W * dpr; tg.height = W * dpr;
+    const g = tg.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, W);
+    const top = W * .16, mid = W * .42, base = W * .68, bot = W * .88;
+    g.strokeStyle = '#2a6fdb'; g.globalAlpha = .45; g.lineWidth = 2;
+    [[top, []], [mid, [8, 8]], [base, []], [bot, []]].forEach(([y, d]) => { g.setLineDash(d); g.beginPath(); g.moveTo(8, y); g.lineTo(W - 8, y); g.stroke(); });
+    g.setLineDash([]); g.globalAlpha = 1;
+    const fs = (base - top) * 1.38, font = `700 ${fs}px Andika, Fredoka, sans-serif`;
+    g.font = font; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = 'rgba(140,140,140,.35)';
+    g.fillText(ch, W / 2, base);
+    const m = document.createElement('canvas'); m.width = Math.round(W); m.height = Math.round(W);
+    const mg = m.getContext('2d'); mg.font = font; mg.textAlign = 'center'; mg.fillStyle = '#000'; mg.fillText(ch, W / 2, base);
+    mask = mg.getImageData(0, 0, m.width, m.height).data;
+    mg.lineWidth = W * .09; mg.strokeStyle = '#000'; mg.lineJoin = 'round'; mg.strokeText(ch, W / 2, base);
+    maskT = mg.getImageData(0, 0, m.width, m.height).data;
+    ink = padCanvas(ti, '#e8553d', Math.max(16, W * .07));
+    ink.setTransform(1, 0, 0, 1, 0, 0); ink.scale(dpr, dpr);
+    ti.onstrokeend = check;
+    say([[ch, 'en']]);
+  };
+  let busy = false;
+  const check = async () => {
+    if (busy) return;
+    const dpr = window.devicePixelRatio || 1, W = Math.round(tg.getBoundingClientRect().width);
+    const id = ti.getContext('2d').getImageData(0, 0, ti.width, ti.height).data;
+    let mc = 0, cov = 0, ic = 0, out = 0;
+    for (let y = 0; y < W; y += 3) for (let x = 0; x < W; x += 3) {
+      const mi = (y * W + x) * 4 + 3, ii = (Math.floor(y * dpr) * ti.width + Math.floor(x * dpr)) * 4 + 3;
+      const m = mask[mi] > 100, it = id[ii] > 60;
+      if (m) { mc++; if (it) cov++; }
+      if (it) { ic++; if (maskT[mi] < 60) out++; }
+    }
+    if (mc && cov / mc >= .62 && (!ic || out / ic < .38)) {
+      busy = true; beep(true); scored(clears < 2);
+      await say([[pick(['描得好！', '很棒！', '好漂亮！']), 'zh']]);
+      busy = false; if (!L || L.cur !== cur) return;
+      i++; clears = 0;
+      if (i >= st.letters.length) { setDone(); say([['全部描完了！按下一步。', 'zh']]); i = st.letters.length - 1; } else setup();
+    } else if (ic && out / ic >= .38) { say([['小心，要描在灰色字母上喔。', 'zh']]); }
+  };
+  el.querySelector('#tc').onclick = () => { clears++; setup(); };
+  L.replay = () => say([[st.letters[i], 'en']]);
+  const go1 = () => { say([[st.instr, 'zh']]).then(() => { if (L && L.cur === cur) speak(st.letters[i], 'en'); }); };
+  (document.fonts && document.fonts.load ? document.fonts.load('700 100px Andika') : Promise.resolve()).catch(() => {}).then(() => { if (!L || L.cur !== cur) return; setup(); go1(); });
+};
+
+function finish() {
+  const ratio = L.total ? L.ok / L.total : 1, stars = ratio >= .9 ? 3 : ratio >= .7 ? 2 : 1;
+  const k = S.kid, w = S.week, s = S.subj, t = THEMES[w - 1];
+  const prev = rec(k, w, s);
+  P.kids[k].w[w] = P.kids[k].w[w] || {};
+  if (!prev || stars >= prev.s) P.kids[k].w[w][s] = {s: stars, d: new Date().toLocaleDateString('zh-TW')};
+  save();
+  $('#progI').style.width = '100%';
+  nextB.disabled = true; nextB.classList.remove('pulse');
+  const other = s === 'zh' ? 'en' : 'zh';
+  const both = wkDone(k, w);
+  stage.innerHTML = `<div class="end"><span class="stk">${t.pic}</span><h2>${w === 12 && both ? '恭喜畢業！' : '任務完成！'}</h2><span class="big3">${starStr(stars)}</span><p style="font-size:20px">答對 ${L.ok} / ${L.total} 題${both ? '・這週的貼紙拿到了！' : ''}</p><div class="row"><button class="btn2" id="eAgain">再玩一次</button>${!done(k, w, other) ? `<button class="next" style="width:auto;padding:0 28px" id="eOther">接著做${other === 'zh' ? '國語' : '英語'} →</button>` : `<button class="next" style="width:auto;padding:0 28px" id="eBack">回到週次</button>`}</div></div>`;
+  confetti();
+  say([[(stars === 3 ? '太棒了，三顆星！' : stars === 2 ? '很好，兩顆星！' : '完成了！下次會更好。') + (both ? '這週的國語和英語都完成了，下週再見！' : ''), 'zh']]);
+  stage.querySelector('#eAgain').onclick = startLesson;
+  const eo = stage.querySelector('#eOther'); if (eo) eo.onclick = () => { S.subj = other; startLesson(); };
+  const eb = stage.querySelector('#eBack'); if (eb) eb.onclick = () => { L = null; go('weeks'); };
+  L.replay = null;
+}
+function confetti() {
+  const c = document.createElement('div'); c.className = 'confetti';
+  const cols = ['#e8553d', '#2a6fdb', '#ffc93c', '#1f9d63', '#ff8fb1'];
+  c.innerHTML = Array.from({length: 40}, (_, i) => `<i style="left:${Math.random() * 100}%;background:${cols[i % 5]};animation-delay:${Math.random() * .8}s"></i>`).join('');
+  document.body.appendChild(c); setTimeout(() => c.remove(), 3500);
+}
+
+/* ---------- parent ---------- */
+let holdT = null;
+const pb = $('#parentBtn');
+pb.addEventListener('pointerdown', () => { holdT = setTimeout(() => go('parent'), 2000); });
+['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => pb.addEventListener(ev, () => clearTimeout(holdT)));
+pb.addEventListener('keydown', e => { if (e.key === 'Enter') go('parent'); });
+function rParent() {
+  $('#n1').value = P.kids.g1.name; $('#n3').value = P.kids.g3.name; $('#unlock').checked = !!P.unlockAll;
+  $('#syncNote').textContent = synced ? '進度會同步到你的帳號：用同一個帳號在其他裝置打開，也看得到。' : '進度存在這台裝置的瀏覽器裡。';
+  const cell = (k, w, s) => { const r = rec(k, w, s); return r ? `<span class="stars">${starStr(r.s)}</span> <small>${esc(r.d || '')}</small>` : '—'; };
+  $('#ptProg').innerHTML = `<thead><tr><th>週</th><th>主題</th><th>${esc(kname('g1'))} 國語</th><th>${esc(kname('g1'))} 英語</th><th>${esc(kname('g3'))} 國語</th><th>${esc(kname('g3'))} 英語</th></tr></thead><tbody>` + THEMES.map(t => `<tr><td>${t.w}</td><td>${t.pic} ${t.zh}</td><td>${cell('g1', t.w, 'zh')}</td><td>${cell('g1', t.w, 'en')}</td><td>${cell('g3', t.w, 'zh')}</td><td>${cell('g3', t.w, 'en')}</td></tr>`).join('') + '</tbody>';
+  $('#ptPlan').innerHTML = `<thead><tr><th>週</th><th>主題</th><th>一年級國語</th><th>一年級英語</th><th>三年級國語</th><th>三年級英語</th></tr></thead><tbody>` + THEMES.map(t => {
+    if (t.review) return `<tr><td>${t.w}</td><td>${t.pic} ${t.zh}</td><td colspan="4">複習第 ${t.review[0]}–${t.review[t.review.length - 1]} 週的生字、字母、單字與句型（隨機出題）</td></tr>`;
+    const a = G1ZH[t.w], b = G1EN[t.w], c = G3ZH[t.w], d = G3EN[t.w];
+    return `<tr><td>${t.w}</td><td>${t.pic} ${t.zh}<br><small>${t.en}</small></td><td>生字：${a.chars.map(x => x[0]).join('、')}<br>兒歌〈${a.song.title}〉</td><td>字母：${b.letters.map(x => x[0]).join(' ')}<br>單字：${b.words.map(x => x[0]).join(', ')}<br>句子：${esc(b.sents[0][0])}</td><td>生字：${c.chars.map(x => x[0]).join('、')}<br>短文〈${c.title}〉<br>成語：${c.idiom[0]}<br>句型：${c.pat[0]}</td><td>發音：${esc(d.ph[0])}<br>單字：${d.words.map(x => x[0]).join(', ')}<br>句型：${esc(d.pats[0][0])} ${esc(d.pats[0][1])}<br>短文：${esc(d.read.title)}</td></tr>`;
+  }).join('') + '</tbody>';
+}
+const setT = () => { P.t = Date.now(); save(); };
+$('#n1').addEventListener('change', e => { P.kids.g1.name = e.target.value.trim(); setT(); rParent(); });
+$('#n3').addEventListener('change', e => { P.kids.g3.name = e.target.value.trim(); setT(); rParent(); });
+$('#unlock').addEventListener('change', e => { P.unlockAll = e.target.checked; setT(); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-reset]'); if (!b) return;
+  const k = b.dataset.reset;
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div><b>確定清除${KIDS[k].grade}的所有星星與進度？</b><span>清除後無法復原。</span><div class="row"><button class="btn2" id="mNo">取消</button><button class="danger" id="mYes">清除</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelector('#mNo').onclick = () => m.remove();
+  m.querySelector('#mYes').onclick = () => { P.kids[k].w = {}; save(); m.remove(); rParent(); };
+});
+
+if (location.protocol === 'file:') window.__T = {L: () => L, adv: advance, S, P};
+go('home');
+}
+
+</script>
+</body>
+</html>
