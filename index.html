@@ -2,6 +2,8 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; media-src https://upload.wikimedia.org data: blob:; connect-src https://cdn.jsdelivr.net https://upload.wikimedia.org; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>週末小學堂</title>
 <meta name="claude:search" content="給國小一年級和三年級孩子在平板上自己使用的週末國語與英語學習網頁。52 週全年課程（下半年逐步加深到二年級／四年級程度），每週有生字卡、手指描寫筆順、兒歌與短文朗讀、聽音選擇、排句子、拼字等互動題，全部題目會用語音唸出來。答對可以集星星與貼紙，另有家長進度總覽頁。類似兒童版的多鄰國或學習 App。">
@@ -103,6 +105,42 @@ h1,h2,h3{margin:0;line-height:1.1}
 .rcard small{color:var(--mute);font-size:15px}
 .rintro{text-align:center;color:var(--mute);margin:4px auto 0;max-width:640px}
 </style>
+<style>
+.wk.game{background:linear-gradient(160deg,#fff7d6,#ffe3ef);border-style:dashed}
+.ginstr{text-align:center;font-size:22px;margin:16px 0 8px}
+.ghud{display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px;font-size:22px;font-weight:700}
+.gsay{font-size:30px;min-width:64px;min-height:56px;border-radius:16px;background:var(--card);border:3px solid var(--line)}
+.gzh{font-family:var(--kai,serif);font-size:42px;font-weight:700}
+.gen{font-family:var(--abc);font-size:28px;font-weight:700}
+.gpic{font-size:44px;line-height:1}.gzy{font-size:26px;writing-mode:vertical-rl}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:640px;margin:10px auto 40px}
+.mc{aspect-ratio:3/4;border-radius:18px;background:var(--en);color:#fff;font-size:44px;font-weight:700;position:relative;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.mc .back{font-size:52px}.mc .front{display:none}.mc.open{background:var(--card);color:var(--ink,#2b2320);border:3px solid var(--line)}
+.mc.open .back{display:none}.mc.open .front{display:flex;align-items:center;justify-content:center;flex-direction:column;height:100%}
+.mc.got{border-color:#1f9d63;background:#e7f7ee;animation:pop .4s}
+.moles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:600px;margin:10px auto 40px}
+.hole{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 70%,#6b4a2b 0 45%,#8bc34a 46%);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.mole{width:86%;height:0;border-radius:40% 40% 10% 10%;background:#c98b52;transition:height .25s;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden;color:#2b2320}
+.mole.up{height:88%}.mface{font-size:34px}
+.mole.hit{background:#1f9d63;color:#fff}.mole.miss{background:#bbb}.mole.hint{outline:5px solid #ffc93c}
+.sky{position:relative;height:min(62vh,560px);border-radius:24px;background:linear-gradient(#bfe3ff,#eaf6ff);overflow:hidden;margin:8px 0 40px}
+.bal{position:absolute;bottom:-160px;width:22%;aspect-ratio:4/5;border-radius:50% 50% 46% 46%;color:#fff;animation:rise linear forwards;display:flex;align-items:center;justify-content:center;box-shadow:inset -10px -12px 0 rgba(0,0,0,.12)}
+.bal .gen,.bal .gzh{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.bal.pop{animation:popb .35s forwards}.bal.hint{outline:6px solid #ffc93c}
+@keyframes rise{to{transform:translateY(calc(-1 * min(62vh,560px) - 200px))}}
+@keyframes popb{to{transform:scale(1.6);opacity:0}}
+.track{position:relative;height:90px;border-radius:20px;background:repeating-linear-gradient(90deg,#555 0 40px,#666 40px 80px);margin:10px 0 18px}
+.car{position:absolute;top:12px;left:0;font-size:56px;transition:left .6s;transform:scaleX(-1)}
+.flag{position:absolute;right:10px;top:14px;font-size:50px}
+.ropts{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;max-width:640px;margin:0 auto 40px}
+.ropt{min-height:110px;border-radius:22px;background:var(--card);border:3px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 5px 0 var(--line)}
+.ropt:disabled{opacity:.45}
+</style>
+<section id="vGame" class="hide">
+  <div class="bar"><div class="wrap"><button class="back" data-go="weeks">← 週次</button><h2 id="gTitle">小遊戲</h2></div></div>
+  <div class="wrap"><div id="gStage"></div></div>
+</section>
+
 <section id="vRead" class="hide">
   <div class="bar"><div class="wrap"><button class="back" data-go="weeks">← 週次</button><h2 id="rdTitle">閱讀特訓</h2></div></div>
   <div class="wrap">
@@ -311,7 +349,7 @@ h1,h2,h3{margin:0;line-height:1.1}
   </div>
 </section>
 
-<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.3/dist/hanzi-writer.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.3/dist/hanzi-writer.min.js" integrity="sha384-xd6VpwMU5AxPFzG/nyhXrW70SSR2usiUNV8RrA0wlOjYlCrZyzZC6JiR/mT51pm2" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>const THEMES = [
   {w:1, zh:'我和家人', en:'Family', pic:'👨‍👩‍👧‍👦'},
   {w:2, zh:'動物朋友', en:'Animals', pic:'🐼'},
@@ -1291,6 +1329,7 @@ function merge(r) {
       if (!lv || (rv.s || 0) > (lv.s || 0)) lk.w[w][s] = rv;
     }
   }
+  for (const k of ['g1', 'g3']) { const rg = r.kids[k]?.g || {}; const lg = (P.kids[k].g = P.kids[k].g || {}); for (const id in rg) if (!lg[id] || (rg[id].s || 0) > (lg[id].s || 0)) lg[id] = rg[id]; }
   for (const k of ['g1', 'g3']) { const rr = r.kids[k]?.r || {}; const lr = (P.kids[k].r = P.kids[k].r || {}); for (const id in rr) if (!lr[id] || (rr[id].s || 0) > (lr[id].s || 0)) lr[id] = rr[id]; }
   if ((r.t || 0) > (P.t || 0)) { P.unlockAll = !!r.unlockAll; P.kids.g1.name = r.kids.g1?.name || ''; P.kids.g3.name = r.kids.g3?.name || ''; P.voiceEn = r.voiceEn || ''; P.voiceZh = r.voiceZh || ''; P.rec = r.rec !== false; P.sr = r.sr !== false; P.t = r.t; }
 }
@@ -1414,12 +1453,12 @@ function beep(ok) {
 
 /* ---------- views ---------- */
 let view = 'home', S = {kid: null, week: null, subj: null, mode: 'week', rl: 'zh', rid: 0};
-const VIEWS = {home: '#vHome', weeks: '#vWeeks', week: '#vWeek', lesson: '#vLesson', parent: '#vParent', reading: '#vRead'};
+const VIEWS = {home: '#vHome', weeks: '#vWeeks', week: '#vWeek', lesson: '#vLesson', parent: '#vParent', reading: '#vRead', game: '#vGame'};
 function go(v) {
   if (v !== 'lesson') stopSpeak();
   view = v;
   for (const k in VIEWS) $(VIEWS[k]).classList.toggle('hide', k !== v);
-  ({home: rHome, weeks: rWeeks, week: rWeek, parent: rParent, reading: rRead, lesson: () => {}})[v]();
+  ({home: rHome, weeks: rWeeks, week: rWeek, parent: rParent, reading: rRead, game: () => {}, lesson: () => {}})[v]();
   window.scrollTo(0, 0);
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
@@ -1437,10 +1476,12 @@ function rWeeks() {
   $('#weeks').innerHTML = THEMES.map(t => {
     const lock = !unlocked(k, t.w), d = wkDone(k, t.w);
     const zs = rec(k, t.w, 'zh')?.s || 0, es = rec(k, t.w, 'en')?.s || 0;
-    return `<button class="wk${lock ? ' lock' : ''}${d ? ' done' : ''}${t.w === cw && !d ? ' now' : ''}" data-w="${t.w}"><span class="pic">${t.pic}</span><b>第 ${t.w} 週</b><small>${t.zh}</small><span class="s"><span>國 <span class="stars">${starStr(zs)}</span></span><span>英 <span class="stars">${starStr(es)}</span></span></span></button>`;
+    return `<button class="wk${lock ? ' lock' : ''}${d ? ' done' : ''}${t.w === cw && !d ? ' now' : ''}" data-w="${t.w}"><span class="pic">${t.pic}</span><b>第 ${t.w} 週</b><small>${t.zh}</small><span class="s"><span>國 <span class="stars">${starStr(zs)}</span></span><span>英 <span class="stars">${starStr(es)}</span></span></span></button>` + (t.w % 5 === 0 && t.w <= 50 ? gameCard(k, t.w / 5 - 1) : '');
   }).join('');
 }
 $('#weeks').addEventListener('click', e => {
+  const gb = e.target.closest('[data-g]');
+  if (gb) { const gi = +gb.dataset.g; if (!gameOpen(S.kid, gi)) { gb.classList.add('shake'); setTimeout(() => gb.classList.remove('shake'), 400); speak('完成第' + (gi * 5 + 5) + '週，就能打開這個小遊戲喔！'); return; } startGame(gi); return; }
   const b = e.target.closest('[data-w]'); if (!b) return;
   const w = +b.dataset.w;
   if (!unlocked(S.kid, w)) { b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400); speak('要先完成第' + (w - 1) + '週的國語和英語，才能打開喔！'); return; }
@@ -2132,10 +2173,158 @@ document.addEventListener('click', e => {
   m.innerHTML = `<div><b>確定清除${KIDS[k].grade}的所有星星與進度？</b><span>清除後無法復原。</span><div class="row"><button class="btn2" id="mNo">取消</button><button class="danger" id="mYes">清除</button></div></div>`;
   document.body.appendChild(m);
   m.querySelector('#mNo').onclick = () => m.remove();
-  m.querySelector('#mYes').onclick = () => { P.kids[k].w = {}; save(); m.remove(); rParent(); };
+  m.querySelector('#mYes').onclick = () => { P.kids[k].w = {}; P.kids[k].g = {}; save(); m.remove(); rParent(); };
 });
 
 if (location.protocol === 'file:') window.__T = {L: () => L, adv: advance, S, P};
+
+/* ---------- 小遊戲（每 5 週一關；純本機程式，不連網、不蒐集資料、沒有廣告） ---------- */
+const GTYPES = [
+  {id: 'memory', name: '翻牌配對', pic: '🃏'},
+  {id: 'mole', name: '打地鼠', pic: '🐹'},
+  {id: 'balloon', name: '戳氣球', pic: '🎈'},
+  {id: 'race', name: '小賽車', pic: '🏎️'}
+];
+const gType = gi => GTYPES[gi % GTYPES.length];
+const grec = (k, gi) => (P.kids[k].g || {})[gi];
+const gameOpen = (k, gi) => P.unlockAll || wkDone(k, gi * 5 + 5);
+function gameCard(k, gi) {
+  const t = gType(gi), open = gameOpen(k, gi), r = grec(k, gi);
+  return `<button class="wk game${open ? '' : ' lock'}${r ? ' done' : ''}" data-g="${gi}"><span class="pic">${t.pic}</span><b>小遊戲 ${gi + 1}</b><small>${t.name}・第 ${gi * 5 + 1}–${gi * 5 + 5} 週</small><span class="s"><span class="stars">${r ? starStr(r.s) : '☆☆☆'}</span></span></button>`;
+}
+function gamePool(k, gi) {
+  const ws = []; for (let w = gi * 5 + 1; w <= gi * 5 + 5; w++) if (!THEMES[w - 1].review) ws.push(w);
+  const zh = ws.flatMap(w => k === 'g1' ? g1zhItems(w).map(x => ({lang: 'zh', text: x.c, pic: x.pic, sub: x.zy, say: sayZh(x)})) : g3zhItems(w).map(x => ({lang: 'zh', text: x.c, pic: '', sub: x.zy, say: sayZh(x)})));
+  const en = ws.flatMap(w => (k === 'g1' && w < 13 ? G1EN[w].words : enT(k, w)[w].words).map(([wd, pic]) => ({lang: 'en', text: wd, pic, sub: '', say: wd})));
+  const uniq = a => { const seen = new Set(); return a.filter(x => !seen.has(x.text) && seen.add(x.text)); };
+  return {zh: uniq(zh), en: uniq(en)};
+}
+let G = null;
+function startGame(gi) {
+  stopSpeak();
+  const k = S.kid, t = gType(gi);
+  G = {gi, k, t, mis: 0, ok: 0, timers: [], over: false};
+  $('#gTitle').textContent = '小遊戲 ' + (gi + 1) + '：' + t.name;
+  go('game');
+  ({memory: gMemory, mole: gMole, balloon: gBalloon, race: gRace})[t.id]();
+}
+function gClear() { if (!G) return; G.timers.forEach(clearTimeout); G.timers = []; }
+const gLater = (fn, ms) => { const my = G; const id = setTimeout(() => { if (G === my && !my.over) fn(); }, ms); G.timers.push(id); };
+function gTargets(n) {
+  const p = gamePool(G.k, G.gi), out = [];
+  const zh = shuffle(p.zh), en = shuffle(p.en);
+  for (let i = 0; i < n; i++) { const src = i % 2 ? en : zh; const x = src[Math.floor(i / 2) % src.length]; out.push({x, pool: i % 2 ? p.en : p.zh}); }
+  return out;
+}
+const gLabel = x => x.lang === 'en' ? `<span class="gen">${esc(x.text)}</span>` : `<span class="gzh">${esc(x.text)}</span>`;
+const gAsk = x => x.lang === 'en' ? [['找找看', 'zh'], [x.say, 'en']] : [['找找看，' + x.say, 'zh']];
+function gEnd(stars) {
+  if (!G || G.over) return;
+  G.over = true; gClear();
+  const k = G.k, gi = G.gi, prev = grec(k, gi);
+  P.kids[k].g = P.kids[k].g || {};
+  if (!prev || stars >= prev.s) P.kids[k].g[gi] = {s: stars, d: new Date().toLocaleDateString('zh-TW')};
+  save();
+  $('#gStage').innerHTML = `<div class="end"><span class="stk">${G.t.pic}</span><h2>遊戲完成！</h2><span class="big3">${starStr(stars)}</span><p style="font-size:20px">${G.t.id === 'memory' ? '配對成功，翻錯 ' + G.mis + ' 次' : '答對 ' + G.ok + ' 題，錯 ' + G.mis + ' 次'}</p><div class="row"><button class="btn2" id="gAgain">再玩一次</button><button class="next" style="width:auto;padding:0 28px" id="gBack">回到週次</button></div></div>`;
+  confetti();
+  say([[stars === 3 ? '太厲害了，三顆星！' : stars === 2 ? '很棒，兩顆星！' : '完成了！再玩一次會更好。', 'zh']]);
+  $('#gAgain').onclick = () => startGame(gi);
+  $('#gBack').onclick = () => { G = null; go('weeks'); };
+}
+const gStars = (mis, a, b) => mis <= a ? 3 : mis <= b ? 2 : 1;
+function gHud(txt) { return `<div class="ghud"><span id="gInfo">${txt}</span><button class="gsay" id="gSay" aria-label="再聽一次">🔊</button></div>`; }
+
+/* 翻牌配對：圖或注音 ↔ 字／單字 */
+function gMemory() {
+  const p = gamePool(G.k, G.gi);
+  const pairs = [...sample(p.zh, 3), ...sample(p.en, 3)];
+  const cards = shuffle(pairs.flatMap((x, i) => [{i, face: x.pic ? `<span class="gpic">${x.pic}</span>` : `<span class="gzy">${esc(x.sub)}</span>`, x}, {i, face: gLabel(x), x}]));
+  $('#gStage').innerHTML = `<p class="ginstr">翻開兩張牌，找出一樣的一對！</p><div class="mem">${cards.map((c, j) => `<button class="mc" data-j="${j}"><span class="back">?</span><span class="front">${c.face}</span></button>`).join('')}</div>`;
+  speak('翻牌配對！翻開兩張牌，圖和字是一對的，就配對成功。');
+  let first = null, lock = false, got = 0;
+  $('#gStage').querySelector('.mem').onclick = e => {
+    const b = e.target.closest('.mc'); if (!b || lock || b.classList.contains('open')) return;
+    const c = cards[+b.dataset.j]; b.classList.add('open'); speak(c.x.say, c.x.lang);
+    if (!first) { first = {b, c}; return; }
+    if (first.c.i === c.i) { [first.b, b].forEach(x => x.classList.add('got')); first = null; got++; beep(true); if (got === pairs.length) gLater(() => gEnd(gStars(G.mis, 4, 9)), 900); return; }
+    G.mis++; lock = true; const f = first; first = null; beep(false);
+    gLater(() => { f.b.classList.remove('open'); b.classList.remove('open'); lock = false; }, 1100);
+  };
+}
+
+/* 打地鼠：聽到哪個就敲哪個 */
+function gMole() {
+  const T = gTargets(10), stay = G.k === 'g1' ? 5000 : 4000; let n = 0;
+  $('#gStage').innerHTML = gHud('') + `<div class="moles">${Array.from({length: 9}, (_, i) => `<div class="hole"><button class="mole" data-h="${i}"></button></div>`).join('')}</div>`;
+  const holes = [...$('#gStage').querySelectorAll('.mole')];
+  speak('打地鼠！聽到哪一個，就敲那一隻地鼠。');
+  let cur = null;
+  const round = () => {
+    if (n >= T.length) return gEnd(gStars(G.mis, 2, 5));
+    const {x, pool} = T[n]; const opts = shuffle([x, ...others(pool, x, 2)]); const spots = sample([...Array(9).keys()], 3);
+    holes.forEach(h => { h.className = 'mole'; h.innerHTML = ''; h.dataset.ok = ''; });
+    spots.forEach((h, i) => { holes[h].innerHTML = `<span class="mface">🐹</span>${gLabel(opts[i])}`; holes[h].dataset.ok = opts[i] === x ? '1' : ''; holes[h].classList.add('up'); });
+    $('#gInfo').textContent = `第 ${n + 1} / ${T.length} 隻`;
+    cur = x; say(gAsk(x));
+    const my = n; gLater(() => { if (n !== my) return; G.mis++; holes.forEach(h => h.dataset.ok && h.classList.add('hint')); gLater(() => { n++; round(); }, 1200); }, stay + 1500);
+  };
+  $('#gSay').onclick = () => cur && say(gAsk(cur));
+  $('#gStage').querySelector('.moles').onclick = e => {
+    const b = e.target.closest('.mole.up'); if (!b || b.classList.contains('hit')) return;
+    if (b.dataset.ok) { b.classList.add('hit'); G.ok++; beep(true); gClear(); n++; gLater(round, 700); }
+    else { b.classList.add('shake', 'miss'); G.mis++; beep(false); setTimeout(() => b.classList.remove('shake'), 400); }
+  };
+  gLater(round, 2600);
+}
+
+/* 戳氣球：聽到哪個就戳哪個氣球 */
+function gBalloon() {
+  const T = gTargets(10), dur = G.k === 'g1' ? 9 : 7.5; let n = 0, cur = null;
+  const cols = ['#e8553d', '#2a6fdb', '#ffc93c', '#1f9d63', '#ff8fb1'];
+  $('#gStage').innerHTML = gHud('') + `<div class="sky" id="sky"></div>`;
+  speak('戳氣球！聽到哪一個，就戳那一顆氣球。');
+  const sky = $('#sky');
+  const round = () => {
+    if (n >= T.length) return gEnd(gStars(G.mis, 2, 5));
+    const {x, pool} = T[n]; const opts = shuffle([x, ...others(pool, x, 3)]);
+    sky.innerHTML = opts.map((o, i) => `<button class="bal" data-ok="${o === x ? 1 : ''}" style="left:${4 + i * 24}%;background:${cols[(n + i) % 5]};animation-duration:${dur + i * .4}s;animation-delay:${i * .25}s">${gLabel(o)}</button>`).join('');
+    $('#gInfo').textContent = `第 ${n + 1} / ${T.length} 顆`;
+    cur = x; say(gAsk(x));
+    const my = n; gLater(() => { if (n !== my) return; G.mis++; sky.querySelectorAll('.bal').forEach(b => b.dataset.ok && b.classList.add('hint')); gLater(() => { n++; round(); }, 1300); }, (dur + 1.4) * 1000);
+  };
+  $('#gSay').onclick = () => cur && say(gAsk(cur));
+  sky.onclick = e => {
+    const b = e.target.closest('.bal'); if (!b || b.classList.contains('pop')) return;
+    if (b.dataset.ok) { b.classList.add('pop'); G.ok++; beep(true); gClear(); n++; gLater(round, 700); }
+    else { b.classList.add('shake'); G.mis++; beep(false); setTimeout(() => b.classList.remove('shake'), 400); }
+  };
+  gLater(round, 2600);
+}
+
+/* 小賽車：答對一題，車子往前一格 */
+function gRace() {
+  const T = gTargets(10); let n = 0, cur = null;
+  $('#gStage').innerHTML = gHud('') + `<div class="track"><span class="flag">🏁</span><span class="car" id="car">🏎️</span></div><div class="ropts" id="ropts"></div>`;
+  speak('小賽車！聽題目，選對了車子就往前跑。跑到終點就贏了！');
+  const round = () => {
+    $('#car').style.left = (n * 8.5) + '%';
+    if (n >= T.length) return gLater(() => gEnd(gStars(G.mis, 2, 5)), 900);
+    const {x, pool} = T[n]; const opts = shuffle([x, ...others(pool, x, 3)]);
+    $('#ropts').innerHTML = opts.map(o => `<button class="ropt" data-ok="${o === x ? 1 : ''}">${o.lang === 'en' && G.k === 'g1' ? `<span class="gpic">${o.pic}</span>` : ''}${gLabel(o)}</button>`).join('');
+    $('#gInfo').textContent = `第 ${n + 1} / ${T.length} 題`;
+    cur = x; say(gAsk(x));
+  };
+  $('#gSay').onclick = () => cur && say(gAsk(cur));
+  $('#ropts').onclick = e => {
+    const b = e.target.closest('.ropt'); if (!b || b.disabled) return;
+    if (b.dataset.ok) { G.ok++; beep(true); n++; $('#ropts').querySelectorAll('.ropt').forEach(x => x.disabled = true); gLater(round, 600); }
+    else { b.classList.add('shake'); b.disabled = true; G.mis++; beep(false); }
+  };
+  gLater(round, 2400);
+}
+document.addEventListener('click', e => { if (e.target.closest('#vGame [data-go]')) { gClear(); if (G) G.over = true; G = null; } }, true);
+if (location.protocol === 'file:') Object.assign(window.__T || (window.__T = {}), {startGame, G: () => G, S, P});
+
 go('home');
 }
 
