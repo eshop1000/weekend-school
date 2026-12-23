@@ -136,6 +136,7 @@ h1,h2,h3{margin:0;line-height:1.1}
 .ropt{min-height:110px;border-radius:22px;background:var(--card);border:3px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 5px 0 var(--line)}
 .ropt:disabled{opacity:.45}
 </style>
+<style>.volbox{margin-top:12px;padding:12px 14px;border:2px dashed var(--line);border-radius:16px}.volrow{display:grid;grid-template-columns:9.5em 1fr 4em auto;align-items:center;gap:10px;margin:8px 0;font-size:17px}.volrow input{width:100%;height:36px}.btn2.sm{min-height:44px;padding:0 14px;font-size:16px}</style>
 <section id="vGame" class="hide">
   <div class="bar"><div class="wrap"><button class="back" data-go="weeks">← 週次</button><h2 id="gTitle">小遊戲</h2></div></div>
   <div class="wrap"><div id="gStage"></div></div>
@@ -330,6 +331,11 @@ h1,h2,h3{margin:0;line-height:1.1}
     </div>
     <div class="row" style="justify-content:flex-start"><button class="btn2" id="tEn">▶ 試聽英文句子</button><button class="btn2" id="tRec">▶ 試聽單字真人錄音</button><button class="btn2" id="tZh">▶ 試聽中文</button></div>
     <label class="tog" style="margin-top:12px"><input type="checkbox" id="recOn">英文單字使用美國人真人錄音<span class="note" id="recNote"></span></label>
+    <div class="volbox">
+      <div class="volrow"><span>真人錄音音量</span><input type="range" id="recVol" min="1" max="6" step="0.5"><b id="recVolV"></b><button class="btn2 sm" id="tryRec">🔊 試聽</button></div>
+      <div class="volrow"><span>題目語音音量</span><input type="range" id="ttsVol" min="0.3" max="1" step="0.1"><b id="ttsVolV"></b><button class="btn2 sm" id="tryTts">🔊 試聽</button></div>
+      <p class="note" style="margin:4px 0 0">真人錄音太小聲就把第一條往右拉；也可以把題目語音調小一點，讓兩邊一樣大。拉完會自動試聽。</p>
+    </div>
     <label class="tog" style="margin-top:8px"><input type="checkbox" id="srOn">英語開口練習（跟我唸、英語對話，用麥克風辨識）<span class="note" id="srNote"></span></label>
     <p class="note">單字（cat、apple…）播放維基詞典的美式真人錄音，共 116 個；沒有錄音的單字、句子和短文用上面選的語音。iPad 可到「設定 → 輔助使用 → 朗讀內容 → 聲音 → 英文」下載「增強版／高品質」的美式語音（例如 Siri 語音），下載後回到這裡選它，聽起來最接近真人。</p>
     <h3>學習進度</h3>
@@ -1331,7 +1337,7 @@ function merge(r) {
   }
   for (const k of ['g1', 'g3']) { const rg = r.kids[k]?.g || {}; const lg = (P.kids[k].g = P.kids[k].g || {}); for (const id in rg) if (!lg[id] || (rg[id].s || 0) > (lg[id].s || 0)) lg[id] = rg[id]; }
   for (const k of ['g1', 'g3']) { const rr = r.kids[k]?.r || {}; const lr = (P.kids[k].r = P.kids[k].r || {}); for (const id in rr) if (!lr[id] || (rr[id].s || 0) > (lr[id].s || 0)) lr[id] = rr[id]; }
-  if ((r.t || 0) > (P.t || 0)) { P.unlockAll = !!r.unlockAll; P.kids.g1.name = r.kids.g1?.name || ''; P.kids.g3.name = r.kids.g3?.name || ''; P.voiceEn = r.voiceEn || ''; P.voiceZh = r.voiceZh || ''; P.rec = r.rec !== false; P.sr = r.sr !== false; P.t = r.t; }
+  if ((r.t || 0) > (P.t || 0)) { P.unlockAll = !!r.unlockAll; P.kids.g1.name = r.kids.g1?.name || ''; P.kids.g3.name = r.kids.g3?.name || ''; P.voiceEn = r.voiceEn || ''; P.voiceZh = r.voiceZh || ''; P.rec = r.rec !== false; P.sr = r.sr !== false; if (r.recVol) P.recVol = r.recVol; if (r.ttsVol) P.ttsVol = r.ttsVol; P.t = r.t; }
 }
 (async () => {
   try {
@@ -1394,7 +1400,7 @@ async function recBuf(url) {
 }
 function playBuf(r, onend) {
   const ctx = rac(), src = ctx.createBufferSource(), g = ctx.createGain(), lim = ctx.createDynamicsCompressor();
-  src.buffer = r.buf; g.gain.value = r.gain;
+  src.buffer = r.buf; g.gain.value = r.gain * (P.recVol || 2);
   lim.threshold.value = -2; lim.knee.value = 2; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.05;
   src.connect(g).connect(lim).connect(ctx.destination); src.onended = onend; RSRC = src; src.start();
 }
@@ -1424,7 +1430,7 @@ function ttsSpeak(text, lang, my) {
     const v = voiceFor(lang);
     if (v && window.speechSynthesis) {
       const u = new SpeechSynthesisUtterance(text);
-      u.voice = v; u.lang = v.lang; u.rate = lang === 'zh' ? 0.85 : 0.8;
+      u.voice = v; u.lang = v.lang; u.volume = Math.min(1, Math.max(0.2, P.ttsVol || 1)); u.rate = lang === 'zh' ? 0.85 : 0.8;
       let fin = false; const end = () => { if (!fin) { fin = true; res(my === tok); } };
       u.onend = end; u.onerror = end;
       try { speechSynthesis.speak(u); } catch (e) { end(); }
@@ -2137,6 +2143,7 @@ function rVoice() {
   $('#vEn').innerHTML = opt('en', P.voiceEn); $('#vZh').innerHTML = opt('zh', P.voiceZh);
   $('#recOn').checked = P.rec !== false;
   $('#srOn').checked = P.sr !== false;
+  $('#recVol').value = P.recVol || 2; $('#ttsVol').value = P.ttsVol || 1; volLbl();
   $('#srNote').textContent = SR ? '' : '（這台裝置不支援語音辨識，開口練習會改成「跟著唸、自己按完成」）';
   $('#recNote').textContent = /claude\.ai|claudeusercontent|claude\.site/.test(location.hostname) ? '（claude.ai 版無法播放外部錄音，單字會用上面選的語音；用平板網址版才有真人錄音）' : '';
   $('#credits').innerHTML = `<thead><tr><th>單字</th><th>授權</th><th>檔案頁（含錄音者）</th></tr></thead><tbody>` + Object.entries(AUDIO).map(([w, a]) => `<tr><td>${esc(w)}</td><td>${esc(a[1])}</td><td><a href="${esc(a[2])}" target="_blank" rel="noopener">${esc(a[2].split('File:')[1])}</a></td></tr>`).join('') + '</tbody>';
@@ -2162,6 +2169,13 @@ $('#vEn').addEventListener('change', e => { P.voiceEn = e.target.value; setT(); 
 $('#vZh').addEventListener('change', e => { P.voiceZh = e.target.value; setT(); });
 $('#recOn').addEventListener('change', e => { P.rec = e.target.checked; setT(); });
 $('#srOn').addEventListener('change', e => { P.sr = e.target.checked; setT(); });
+const volLbl = () => { $('#recVolV').textContent = Math.round((P.recVol || 2) * 100) + '%'; $('#ttsVolV').textContent = Math.round((P.ttsVol || 1) * 100) + '%'; };
+$('#recVol').addEventListener('input', e => { P.recVol = +e.target.value; volLbl(); });
+$('#recVol').addEventListener('change', () => { setT(); speak('apple', 'en'); });
+$('#ttsVol').addEventListener('input', e => { P.ttsVol = +e.target.value; volLbl(); });
+$('#ttsVol').addEventListener('change', () => { setT(); stopSpeak(); ttsSpeak('Good job! 你好棒！', 'en', tok); });
+$('#tryRec').addEventListener('click', () => speak('apple', 'en'));
+$('#tryTts').addEventListener('click', () => { stopSpeak(); ttsSpeak('What color is it? It is red.', 'en', tok); });
 $('#tEn').addEventListener('click', () => say([['Hello! Today we will read a story about a little frog.', 'en']]));
 $('#tRec').addEventListener('click', () => say([['apple', 'en'], ['elephant', 'en']]));
 $('#tZh').addEventListener('click', () => say([['你好，今天我們一起來讀故事。', 'zh']]));
