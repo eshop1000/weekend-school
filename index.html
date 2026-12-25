@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>週末小學堂</title>
-<meta name="claude:search" content="給國小一年級和三年級孩子在平板上自己使用的週末國語與英語學習網頁。52 週全年課程（下半年逐步加深到二年級／四年級程度），每週有生字卡、手指描寫筆順、兒歌與短文朗讀、聽音選擇、排句子、拼字等互動題，全部題目會用語音唸出來。答對可以集星星與貼紙，另有家長進度總覽頁。類似兒童版的多鄰國或學習 App。">
+<meta name="claude:search" content="給國小孩子在平板上自己使用的週末國語、英語、數學學習網頁。依台灣 108 課綱，一到六年級各 52 週課程，每週有生字卡、手指描寫筆順、兒歌與短文朗讀、聽音選擇、排句子、拼字等互動題，全部題目會用語音唸出來。答對可以集星星與貼紙，另有家長進度總覽頁。類似兒童版的多鄰國或學習 App。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
@@ -359,13 +359,13 @@ h1,h2,h3{margin:0;line-height:1.1}
     <h3>閱讀特訓進度</h3>
     <div class="scroll"><table class="ptab" id="ptRead"></table></div>
     <h3>目前年級的 52 週課程總表</h3>
-    <p>每週週末一次：每個孩子做國語、英語、數學三個任務，各約 20–30 分鐘（數學不會擋住下一週，但三科都完成才拿到該週貼紙）。內容依台灣 108 課綱，一到六年級各 52 週。每 6 週一次複習週（第 6、12、18、24、30、36、42、48 週），題目從前面幾週隨機抽出；第 52 週是年度總複習。第 1–36 週是目前年級程度，第 37 週起（升年級後）逐步加深：一年級的英語從字母進入自然發音與短文，國語兒歌換成短文；三年級進入四年級程度的生字、成語與英文過去式、比較級。</p>
+    <p>每週週末一次：每個孩子做國語、英語、數學三個任務，各約 20–30 分鐘（數學不會擋住下一週，但三科都完成才拿到該週貼紙）。內容依台灣 108 課綱，一到六年級各 52 週。每 6 週一次複習週（第 6、12、18、24、30、36、42、48 週），題目從前面幾週隨機抽出；第 52 週是年度總複習。每 5 週有一個小遊戲。升年級時到上方「目前年級」切換即可，課程內容會跟著換。</p>
     <div class="scroll"><table class="ptab" id="ptPlan"></table></div>
     <h3>發音來源</h3>
     <p>英文單字錄音來自 Wikimedia Commons／維基詞典，由母語人士錄製，依各檔案授權（CC BY-SA 3.0/4.0、CC0 或公有領域）使用；點檔案名稱可看錄音者與完整授權。</p>
     <details><summary>單字錄音清單（116 個）</summary><div class="scroll"><table class="ptab" id="credits"></table></div></details>
     <h3>清除紀錄</h3>
-    <div class="row" style="justify-content:flex-start"><button class="danger" data-reset="g1">清除一年級紀錄</button><button class="danger" data-reset="g3">清除三年級紀錄</button></div>
+    <div class="row" style="justify-content:flex-start"><button class="danger" data-reset="g1">清除第一個孩子的紀錄</button><button class="danger" data-reset="g3">清除第二個孩子的紀錄</button></div>
     <p class="note">筆順動畫使用開放筆順資料，少數字的筆順可能與台灣教育部標準略有不同，以學校教的為準。</p>
     <div style="height:40px"></div>
   </div>
@@ -1362,7 +1362,7 @@ const sample = (a, n) => shuffle(a).slice(0, n);
 const others = (a, x, n) => sample(a.filter(y => y !== x), n);
 const PRAISE = ['答對了！', '好棒！', '太厲害了！', '沒錯！', '你好聰明！'];
 const pick = a => a[Math.floor(Math.random() * a.length)];
-const KIDS = {g1: {grade: '一年級', face: '🐣'}, g3: {grade: '三年級', face: '🦊'}};
+const KIDS = {g1: {grade: '第一個孩子', face: '🐣'}, g3: {grade: '第二個孩子', face: '🦊'}};
 
 /* ---------- storage ---------- */
 const KEY = 'weekendSchool.v1';
@@ -2256,6 +2256,7 @@ function rVoice() {
 function rParent() {
   rVoice();
   $('#n1').value = P.kids.g1.name; $('#n3').value = P.kids.g3.name; $('#gr1').value = grOf('g1'); $('#gr3').value = grOf('g3'); $('#unlock').checked = !!P.unlockAll;
+  document.querySelectorAll('[data-reset]').forEach(b => { b.textContent = '清除' + kname(b.dataset.reset) + '的紀錄'; });
   $('#syncNote').textContent = synced ? '進度會同步到你的帳號：用同一個帳號在其他裝置打開，也看得到。' : '進度存在這台裝置的瀏覽器裡。';
   const cell = (k, w, s) => { const r = rec(k, w, s); return r ? `<span class="stars">${starStr(r.s)}</span> <small>${esc(r.d || '')}</small>` : '—'; };
   const K2 = ['g1', 'g3'], SUB = [['zh', '國語'], ['en', '英語'], ['ma', '數學']];
@@ -2292,7 +2293,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-reset]'); if (!b) return;
   const k = b.dataset.reset;
   const m = document.createElement('div'); m.className = 'modal';
-  m.innerHTML = `<div><b>確定清除${KIDS[k].grade}的所有星星與進度？</b><span>清除後無法復原。</span><div class="row"><button class="btn2" id="mNo">取消</button><button class="danger" id="mYes">清除</button></div></div>`;
+  m.innerHTML = `<div><b>確定清除「${esc(kname(k))}」所有年級的星星與進度？</b><span>清除後無法復原。</span><div class="row"><button class="btn2" id="mNo">取消</button><button class="danger" id="mYes">清除</button></div></div>`;
   document.body.appendChild(m);
   m.querySelector('#mNo').onclick = () => m.remove();
   m.querySelector('#mYes').onclick = () => { P.kids[k].w = {}; P.kids[k].wg = {}; P.kids[k].g = {}; save(); m.remove(); rParent(); };
